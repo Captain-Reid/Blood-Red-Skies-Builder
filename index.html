@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Red Skies — Squadron Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1a14;
+  --paper: #e8e0cc;
+  --paper-dark: #d4c9ae;
+  --paper-darker: #bfb090;
+  --olive: #4a5240;
+  --olive-light: #6b7560;
+  --olive-dark: #2e3328;
+  --red: #8b1a1a;
+  --red-light: #b52020;
+  --amber: #c17f24;
+  --amber-light: #d99a3a;
+  --stamp-blue: #1a3a5c;
+  --ghost: rgba(26,26,20,0.06);
+  --border: rgba(26,26,20,0.18);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Courier Prime', monospace;
+  background: var(--olive-dark);
+  color: var(--ink);
+  min-height: 100vh;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(0,0,0,0.04) 31px, rgba(0,0,0,0.04) 32px),
+    repeating-linear-gradient(90deg, transparent, transparent 31px, rgba(0,0,0,0.03) 31px, rgba(0,0,0,0.03) 32px);
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--olive-dark);
+  border-bottom: 3px solid var(--amber);
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+.header-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 0;
+  border-right: 1px solid rgba(255,255,255,0.1);
+  padding-right: 20px;
+  margin-right: 20px;
+}
+.header-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--amber-light);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.header-subtitle {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: var(--olive-light);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  padding: 10px 0;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  margin-left: auto;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: 'Oswald', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border: 1.5px solid;
+  cursor: pointer;
+  transition: all 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.7);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.4); color: #fff; }
+.btn-amber {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #fff;
+}
+.btn-amber:hover { background: var(--amber-light); }
+.btn-red {
+  background: transparent;
+  border-color: var(--red);
+  color: var(--red-light);
+}
+.btn-red:hover { background: var(--red); color: #fff; }
+.btn-paper {
+  background: var(--paper);
+  border-color: var(--paper-darker);
+  color: var(--olive-dark);
+}
+.btn-paper:hover { background: var(--paper-dark); }
+
+/* ── POINT LIMIT BAR ── */
+.ptlimit-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ptlimit-label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--olive-light);
+  text-transform: uppercase;
+}
+.ptlimit-input {
+  font-family: 'Oswald', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  width: 72px;
+  padding: 5px 8px;
+  background: rgba(0,0,0,0.3);
+  border: 1.5px solid rgba(255,255,255,0.15);
+  color: var(--amber-light);
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+.ptlimit-input:focus { outline: none; border-color: var(--amber); }
+
+/* ── LAYOUT ── */
+.app-body {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  height: calc(100vh - 57px);
+}
+
+/* ── MOBILE TAB BAR ── */
+.mobile-tabs { display: none; }
+
+@media (max-width: 680px) {
+  .app-header { padding: 0 12px; }
+  .header-brand { padding: 8px 10px 8px 0; margin-right: 10px; }
+  .header-title { font-size: 16px; }
+  .header-subtitle { display: none; }
+  .header-controls { padding: 8px 0; }
+  .ptlimit-label { display: none; }
+  .header-right { gap: 5px; padding: 8px 0; }
+  .btn { font-size: 11px; padding: 6px 9px; gap: 4px; }
+
+  /* side-by-side split: browser left, roster right */
+  .app-body {
+    grid-template-columns: 1fr 1fr;
+    height: calc(100vh - 48px - 44px);
+  }
+
+  /* both panels always visible, stacked side by side */
+  .panel-left  { display: flex; border-right: 2px solid var(--olive-dark); }
+  .panel-right { display: flex; }
+
+  /* mobile tab bar sits above, switches which half is "focused" */
+  .mobile-tabs {
+    display: flex;
+    background: var(--olive-dark);
+    border-bottom: 2px solid var(--amber);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+  }
+  .mobile-tab {
+    flex: 1;
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 11px 6px;
+    text-align: center;
+    color: rgba(255,255,255,0.45);
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .mobile-tab.active {
+    color: var(--amber-light);
+    border-bottom-color: var(--amber-light);
+  }
+  .mobile-tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--amber);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 999px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* when a tab is "active", expand that half to ~60% and shrink the other */
+  .app-body.show-browser { grid-template-columns: 3fr 1fr; }
+  .app-body.show-roster  { grid-template-columns: 1fr 3fr; }
+
+  /* tighten up panels */
+  .panel-left-header { padding: 10px 10px 0; }
+  .nation-tabs { gap: 3px; margin-bottom: 8px; }
+  .nation-tab { font-size: 9px; padding: 4px 7px; }
+  .aircraft-list { padding: 4px 6px 12px; }
+  .ac-card { padding: 6px 7px; }
+  .ac-card-name { font-size: 11px; }
+  .ac-card-meta { font-size: 8px; }
+  .ac-pts { font-size: 13px; }
+  .ac-pts-label { font-size: 7px; }
+  .add-cross { font-size: 16px; }
+
+  .roster-header { padding: 8px 10px; }
+  .roster-header::after { display: none; }
+  .roster-name-input { font-size: 14px; }
+  .roster-body { padding: 10px 10px; }
+  .roster-entry { grid-template-columns: 1fr auto; gap: 4px; padding: 6px 7px; }
+  .pilot-select-wrap { display: none; }
+  .roster-meta { gap: 8px; flex-wrap: wrap; }
+  .meta-val { font-size: 15px; }
+  .pts-bar-wrap { display: none; }
+  .entry-name { font-size: 11px; }
+  .entry-type { font-size: 8px; }
+  .entry-pts { font-size: 14px; }
+
+  /* modal slides up from bottom */
+  .modal-overlay { align-items: flex-end; }
+  .modal { max-width: 100%; width: 100%; max-height: 85vh; margin: 0; }
+}
+
+/* ── LEFT PANEL: AIRCRAFT BROWSER ── */
+.panel-left {
+  background: var(--olive);
+  border-right: 2px solid var(--olive-dark);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.panel-left-header {
+  padding: 14px 16px 0;
+  flex-shrink: 0;
+}
+.nation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.nation-tab {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  background: transparent;
+  color: rgba(255,255,255,0.55);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.12s;
+}
+.nation-tab:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); }
+.nation-tab.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+.ac-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 2px 5px;
+  margin-top: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+.ac-section-header:first-child { padding-top: 4px; margin-top: 0; }
+.ac-section-label {
+  font-family: 'Oswald', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--amber);
+  white-space: nowrap;
+}
+.ac-section-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,0.12);
+}
+.ac-section-count {
+  font-family: 'Courier Prime', monospace;
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.1em;
+}
+.ac-section-chevron {
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  transition: transform 0.15s;
+}
+.ac-section-chevron.collapsed { transform: rotate(-90deg); }
+.ac-section-body { overflow: hidden; }
+.ac-section-body.collapsed { display: none; }
+
+.aircraft-search {
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+  padding: 7px 12px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.85);
+  width: 100%;
+  margin-top: 4px;
+  margin-bottom: 6px;
+  letter-spacing: 0.05em;
+}
+.aircraft-search::placeholder { color: rgba(255,255,255,0.3); }
+.aircraft-search:focus { outline: none; border-color: var(--amber); }
+
+.aircraft-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 10px 12px;
+}
+.aircraft-list::-webkit-scrollbar { width: 5px; }
+.aircraft-list::-webkit-scrollbar-track { background: transparent; }
+.aircraft-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); }
+
+.ac-card {
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 8px 10px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  transition: all 0.1s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ac-card:hover { background: rgba(0,0,0,0.35); border-color: var(--amber); }
+.ac-card:active { transform: scale(0.99); }
+.ac-card-info { flex: 1; min-width: 0; }
+.ac-card-name {
+  font-family: 'Oswald', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.9);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ac-card-meta {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.ac-card-stats {
+  display: flex;
+  gap: 5px;
+  margin-top: 4px;
+}
+.stat-pip {
+  font-size: 9px;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  padding: 2px 5px;
+  letter-spacing: 0.06em;
+}
+.stat-fp { background: rgba(139,26,26,0.5); color: #ff9999; }
+.stat-ag { background: rgba(26,58,92,0.5); color: #99c4ff; }
+.stat-sp { background: rgba(74,82,64,0.7); color: #c8d4a8; }
+.ac-pts {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--amber-light);
+  text-align: right;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.ac-pts-label { font-size: 8px; letter-spacing: 0.1em; color: rgba(255,255,255,0.3); }
+.add-cross {
+  font-size: 20px;
+  color: rgba(255,255,255,0.2);
+  flex-shrink: 0;
+  line-height: 1;
+  transition: color 0.1s;
+}
+.ac-card:hover .add-cross { color: var(--amber-light); }
+
+.ac-card.no-pts { opacity: 0.5; }
+.ac-card.no-pts .ac-pts { color: rgba(255,255,255,0.25); }
+
+/* ── RIGHT PANEL: ROSTER ── */
+.panel-right {
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.roster-header {
+  background: var(--paper-dark);
+  border-bottom: 2px solid var(--paper-darker);
+  padding: 14px 20px;
+  flex-shrink: 0;
+  position: relative;
+}
+.roster-header::after {
+  content: 'TOP SECRET';
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%) rotate(-2deg);
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: var(--red);
+  border: 2px solid var(--red);
+  padding: 3px 10px;
+  opacity: 0.35;
+}
+
+.roster-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.roster-name-input {
+  font-family: 'Special Elite', cursive;
+  font-size: 20px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--paper-darker);
+  color: var(--ink);
+  padding: 2px 4px;
+  flex: 1;
+  min-width: 0;
+}
+.roster-name-input:focus { outline: none; border-bottom-color: var(--olive); }
+
+.roster-meta {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.meta-stat {
+  display: flex;
+  flex-direction: column;
+}
+.meta-val {
+  font-family: 'Oswald', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--olive-dark);
+  line-height: 1;
+}
+.meta-val.over-limit { color: var(--red); }
+.meta-label {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--olive-light);
+  margin-top: 2px;
+}
+.pts-bar-wrap { flex: 1; max-width: 240px; }
+.pts-bar-track {
+  height: 6px;
+  background: var(--paper-darker);
+  border: 1px solid var(--paper-darker);
+  margin-top: 4px;
+  position: relative;
+  overflow: hidden;
+}
+.pts-bar-fill {
+  height: 100%;
+  background: var(--olive);
+  transition: width 0.3s, background 0.3s;
+  max-width: 100%;
+}
+.pts-bar-fill.over { background: var(--red); }
+
+/* Roster body */
+.roster-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+.roster-body::-webkit-scrollbar { width: 6px; }
+.roster-body::-webkit-scrollbar-track { background: var(--paper-dark); }
+.roster-body::-webkit-scrollbar-thumb { background: var(--paper-darker); }
+
+.roster-empty {
+  text-align: center;
+  padding: 60px 20px;
+  opacity: 0.4;
+}
+.roster-empty-icon { font-size: 48px; margin-bottom: 12px; filter: grayscale(1); }
+.roster-empty-text {
+  font-family: 'Oswald', sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+.squadron-group { margin-bottom: 20px; }
+.group-label {
+  font-family: 'Oswald', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--olive-light);
+  border-bottom: 1px solid var(--paper-darker);
+  padding-bottom: 5px;
+  margin-bottom: 8px;
+}
+
+.roster-entry {
+  background: rgba(255,255,255,0.4);
+  border: 1px solid var(--paper-darker);
+  border-left: 3px solid var(--olive);
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: start;
+  position: relative;
+}
+.entry-name {
+  font-family: 'Oswald', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.entry-type {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--olive-light);
+  margin-top: 2px;
+}
+.entry-traits {
+  font-size: 10px;
+  color: var(--olive);
+  margin-top: 4px;
+  font-style: italic;
+  line-height: 1.3;
+}
+.entry-stats {
+  display: flex;
+  gap: 3px;
+  margin-top: 5px;
+}
+
+.pilot-select-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.pilot-skill-select {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  padding: 4px 6px;
+  border: 1px solid var(--paper-darker);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.pilot-skill-select:focus { outline: none; border-color: var(--olive); }
+.entry-skill-badge {
+  font-family: 'Oswald', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 2px 6px;
+  text-transform: uppercase;
+}
+.skill-2 { background: #e8e0cc; color: #666; border: 1px solid #ccc; }
+.skill-3 { background: #d4edda; color: #2d5a3d; border: 1px solid #a8d5b7; }
+.skill-4 { background: #cce5ff; color: #1a3a5c; border: 1px solid #99caff; }
+.skill-5 { background: #fff3cd; color: #7a4f00; border: 1px solid #ffd57f; }
+
+.entry-pts-col { text-align: right; }
+.entry-pts {
+  font-family: 'Oswald', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--olive-dark);
+  line-height: 1;
+}
+.entry-pts-label { font-size: 8px; letter-spacing: 0.12em; color: var(--olive-light); }
+.entry-delete {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--paper-darker);
+  font-size: 16px;
+  padding: 0 2px;
+  transition: color 0.1s;
+  align-self: start;
+  line-height: 1;
+}
+.entry-delete:hover { color: var(--red); }
+
+/* Traits styling on entries */
+.trait-positive { color: #2d5a3d; }
+.trait-negative { color: var(--red); }
+
+/* ── PRINT VIEW ── */
+/* ── PRINT OVERLAY ── */
+.print-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #f5f0e8;
+  z-index: 300;
+  overflow-y: auto;
+  font-family: 'Courier Prime', monospace;
+  color: #1a1a14;
+}
+.print-overlay.open { display: block; }
+.print-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 40px 60px;
+}
+.print-close {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  background: #2e3328;
+  color: #d99a3a;
+  border: 1.5px solid #d99a3a;
+  cursor: pointer;
+  z-index: 301;
+}
+.print-close:hover { background: #d99a3a; color: #fff; }
+.print-do-btn {
+  position: fixed;
+  top: 16px;
+  right: 130px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  background: #c17f24;
+  color: #fff;
+  border: 1.5px solid #c17f24;
+  cursor: pointer;
+  z-index: 301;
+}
+.print-do-btn:hover { background: #d99a3a; }
+
+/* Print page typography */
+.pp-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #2e3328;
+  border-bottom: 3px solid #c17f24;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+}
+.pp-meta {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6b7560;
+  margin-bottom: 24px;
+}
+.pp-section-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c17f24;
+  border-bottom: 1px solid #bfb090;
+  padding-bottom: 4px;
+  margin: 28px 0 12px;
+}
+/* Roster table */
+.pp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.pp-table th {
+  font-family: 'Oswald', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #6b7560;
+  padding: 4px 8px;
+  border-bottom: 1.5px solid #bfb090;
+  text-align: left;
+}
+.pp-table th.num { text-align: right; }
+.pp-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #d4c9ae;
+  vertical-align: top;
+}
+.pp-table td.num { text-align: right; font-family: 'Oswald', sans-serif; font-weight: 600; }
+.pp-table tr:last-child td { border-bottom: none; }
+.pp-table .ac-name { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 13px; }
+.pp-table .ac-traits { font-size: 10px; color: #4a5240; font-style: italic; margin-top: 2px; }
+.pp-total-row { background: #e8e0cc; }
+.pp-total-row td { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 13px; border-top: 2px solid #bfb090; }
+
+/* Rules reference */
+.rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+.rule-card {
+  border: 1px solid #bfb090;
+  padding: 10px 12px;
+  background: #fff;
+  break-inside: avoid;
+}
+.rule-card-name {
+  font-family: 'Oswald', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.rule-card-name.positive { color: #27500a; }
+.rule-card-name.negative { color: #8b1a1a; }
+.rule-card-name.neutral  { color: #2e3328; }
+.rule-card-type {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #6b7560;
+  margin-bottom: 6px;
+}
+.rule-card-desc { font-size: 11px; line-height: 1.5; color: #2e3328; }
+
+/* Pilot skill table */
+.pp-pilot-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pp-pilot-table th {
+  font-family: 'Oswald', sans-serif; font-size: 10px; font-weight: 600;
+  letter-spacing: 0.15em; text-transform: uppercase; color: #6b7560;
+  padding: 4px 8px; border-bottom: 1.5px solid #bfb090; text-align: left;
+}
+.pp-pilot-table td { padding: 5px 8px; border-bottom: 1px solid #d4c9ae; font-size: 12px; }
+.pp-pilot-table tr:last-child td { border-bottom: none; }
+
+@media print {
+  body, html { margin: 0; padding: 0; }
+  .app-header, .panel-left, .panel-right,
+  .print-hide, .mobile-tabs, .modal-overlay { display: none !important; }
+  .app-body { display: none !important; }
+  .print-overlay { display: block !important; position: static !important; overflow: visible !important; background: #fff !important; }
+  .print-close, .print-do-btn { display: none !important; }
+  .print-page { padding: 0 !important; max-width: 100% !important; }
+  .rules-grid { grid-template-columns: 1fr 1fr; }
+  .rule-card { break-inside: avoid; }
+  @page { size: A4; margin: 12mm; }
+  /* suppress browser-injected header/footer (URL, date, page number) */
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  head, header, footer, nav { display: none !important; }
+  * { -webkit-print-color-adjust: exact; }
+  html { -webkit-print-color-adjust: exact; }
+}
+
+/* ── MODAL (save/load) ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--paper);
+  border: 2px solid var(--paper-darker);
+  max-width: 480px;
+  width: 90%;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.modal-header {
+  background: var(--olive-dark);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--amber-light);
+}
+.modal-close {
+  background: none; border: none; cursor: pointer;
+  color: rgba(255,255,255,0.5); font-size: 18px; line-height: 1;
+}
+.modal-close:hover { color: #fff; }
+.modal-body { padding: 16px; flex: 1; overflow-y: auto; }
+.modal-footer { padding: 12px 16px; border-top: 1px solid var(--paper-darker); display: flex; justify-content: flex-end; gap: 8px; }
+
+.save-list { list-style: none; }
+.save-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--paper-darker);
+  margin-bottom: 6px;
+  cursor: pointer;
+  background: rgba(255,255,255,0.3);
+  transition: background 0.1s;
+}
+.save-item:hover { background: rgba(255,255,255,0.6); }
+.save-item-name {
+  font-family: 'Oswald', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  flex: 1;
+  color: var(--ink);
+}
+.save-item-meta { font-size: 10px; color: var(--olive-light); letter-spacing: 0.1em; }
+.save-item-del {
+  background: none; border: none; cursor: pointer;
+  color: var(--paper-darker); font-size: 14px; padding: 0 4px;
+  margin-left: 8px;
+}
+.save-item-del:hover { color: var(--red); }
+
+.new-save-name {
+  width: 100%;
+  font-family: 'Special Elite', cursive;
+  font-size: 16px;
+  padding: 8px 12px;
+  border: 2px solid var(--paper-darker);
+  background: rgba(255,255,255,0.5);
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.new-save-name:focus { outline: none; border-color: var(--olive); }
+
+/* ── SCROLLBAR GLOBAL ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-brand">
+    <div class="header-title">Blood Red Skies</div>
+    <div class="header-subtitle">Squadron Builder</div>
+  </div>
+  <div class="header-controls">
+    <div class="ptlimit-wrap">
+      <span class="ptlimit-label">Pt Limit</span>
+      <input class="ptlimit-input" id="ptLimit" type="number" value="200" min="0" step="10">
+    </div>
+  </div>
+  <div class="header-right print-hide">
+    <button class="btn btn-ghost" onclick="openModal('load')">📂 Load</button>
+    <button class="btn btn-ghost" onclick="openModal('save')">💾 Save</button>
+    <button class="btn btn-paper" onclick="openPrint()">🖨 Print</button>
+    <button class="btn btn-red" onclick="clearRoster()">✕ Clear</button>
+  </div>
+</header>
+
+<!-- MOBILE TABS -->
+<div class="mobile-tabs" id="mobileTabs">
+  <button class="mobile-tab" id="tabBrowser" onclick="switchMobileTab('browser')">Aircraft</button>
+  <button class="mobile-tab active" id="tabRoster"  onclick="switchMobileTab('roster')">Roster <span class="mobile-tab-badge" id="rosterBadge">0</span></button>
+</div>
+
+<!-- MAIN -->
+<div class="app-body" id="appBody">
+
+  <!-- LEFT: AIRCRAFT BROWSER -->
+  <aside class="panel-left print-hide">
+    <div class="panel-left-header">
+      <div class="nation-tabs" id="nationTabs"></div>
+      <input class="aircraft-search" id="acSearch" type="text" placeholder="Search aircraft...">
+    </div>
+    <div class="aircraft-list" id="aircraftList"></div>
+  </aside>
+
+  <!-- RIGHT: ROSTER -->
+  <main class="panel-right">
+    <div class="roster-header">
+      <div class="roster-name-row">
+        <input class="roster-name-input" id="rosterName" type="text" value="No. 1 Squadron" placeholder="Squadron name...">
+      </div>
+      <div class="roster-meta">
+        <div class="meta-stat">
+          <div class="meta-val" id="metaCount">0</div>
+          <div class="meta-label">Aircraft</div>
+        </div>
+        <div class="meta-stat">
+          <div class="meta-val" id="metaPts">0</div>
+          <div class="meta-label">Points</div>
+        </div>
+        <div class="meta-stat">
+          <div class="meta-val" id="metaLimit">/ 200</div>
+          <div class="meta-label">Limit</div>
+        </div>
+        <div class="pts-bar-wrap">
+          <div class="meta-label">Points used</div>
+          <div class="pts-bar-track">
+            <div class="pts-bar-fill" id="ptsBar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="roster-body" id="rosterBody">
+      <div class="roster-empty" id="rosterEmpty">
+        <div class="roster-empty-icon">✈</div>
+        <div class="roster-empty-text">No aircraft assigned — select from the browser</div>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- PRINT OVERLAY -->
+<div class="print-overlay" id="printOverlay">
+  <button class="print-do-btn" onclick="window.print()">🖨 Print / Save PDF</button>
+  <button class="print-close" onclick="closePrint()">✕ Close</button>
+  <div class="print-page" id="printPage"></div>
+</div>
+
+<!-- SAVE/LOAD MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Save Roster</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  AIRCRAFT DATA  (from Wing Commander + Air Strike! PDFs)
+// ════════════════════════════════════════════════════════
+const NATIONS = [
+  { id: 'british', label: 'RAF',       flag: '🇬🇧' },
+  { id: 'germany', label: 'Luftwaffe', flag: '🇩🇪' },
+  { id: 'usa',     label: 'USAAF',     flag: '🇺🇸' },
+  { id: 'japan',   label: 'Japan',     flag: '🇯🇵' },
+  { id: 'ussr',    label: 'Soviet',    flag: '🇷🇺' },
+  { id: 'italy',   label: 'Italy',     flag: '🇮🇹' },
+  { id: 'france',  label: 'France',    flag: '🇫🇷' },
+  { id: 'finland', label: 'Finland',   flag: '🇫🇮' },
+  { id: 'australia', label: 'Australia', flag: '🇦🇺' },
+];
+
+const TYPES = ['Fighter','Heavy Fighter','Jet Fighter','Bomber','Dive Bomber','Torpedo Bomber','Night Fighter','Ground Attack','Recon','Transport'];
+
+const AIRCRAFT = [
+  // ── BRITISH (RAF) ──
+  // Fighters
+  {nation:'british',name:'Hawker Fury',                       date:1931,sp:4, mph:223, ag:3,fp:0, type:'Fighter',         traits:'Biplane, Tight Turn, -Vulnerable-',                                                              pts:14},
+  {nation:'british',name:'Gloster Gladiator',                 date:1937,sp:5, mph:254, ag:3,fp:1, type:'Fighter',         traits:'Biplane, Tight Turn',                                                                            pts:27},
+  {nation:'british',name:'Hurricane I',                       date:1937,sp:6, mph:324, ag:2,fp:1, type:'Fighter',         traits:'Tight Turn, Robust',                                                                             pts:26},
+  {nation:'british',name:'Blenheim IF',                       date:1938,sp:5, mph:230, ag:1,fp:1, type:'Fighter',         traits:'Multi Engine (2), Turret (360 FP +1)',                                                           pts:24},
+  {nation:'british',name:'Blackburn Skua',                    date:1938,sp:5, mph:225, ag:1,fp:1, type:'Fighter',         traits:'Deep Pockets, Dive Bomber, Turret (Rear FP +1)',                                                 pts:16},
+  {nation:'british',name:'Blackburn Roc',                     date:1939,sp:4, mph:223, ag:2,fp:null,type:'Fighter',       traits:'-Sluggish-, Turret (360 FP +2)',                                                                 pts:12},
+  {nation:'british',name:'Defiant I',                         date:1939,sp:6, mph:304, ag:1,fp:null,type:'Fighter',       traits:'-Sluggish-, Turret (360 FP +2)',                                                                 pts:10},
+  {nation:'british',name:'Spitfire I/II',                     date:1940,sp:7, mph:357, ag:3,fp:1, type:'Fighter',         traits:'Tight Turn',                                                                                     pts:31},
+  {nation:'british',name:'Hurricane II',                      date:1940,sp:7, mph:342, ag:2,fp:1, type:'Fighter',         traits:'Tight Turn, Robust',                                                                             pts:29},
+  {nation:'british',name:'Westland Whirlwind',                date:1940,sp:7, mph:360, ag:2,fp:2, type:'Heavy Fighter',   traits:'Multi Engine (2), Heavy Hitter, -Poor Quality-, +Agile+',                                       pts:50},
+  {nation:'british',name:'Martlet I',                         date:1940,sp:7, mph:328, ag:2,fp:1, type:'Fighter',         traits:'Robust, Rapid Roll, -Poor Quality-',                                                             pts:25},
+  {nation:'british',name:'Spitfire Va',                       date:1941,sp:7, mph:371, ag:3,fp:1, type:'Fighter',         traits:'Tight Turn',                                                                                     pts:31},
+  {nation:'british',name:'Spitfire Vb',                       date:1941,sp:7, mph:369, ag:2,fp:2, type:'Fighter',         traits:'Tight Turn',                                                                                     pts:32},
+  {nation:'british',name:'Spitfire V Trop',                   date:1942,sp:7, mph:357, ag:2,fp:2, type:'Fighter',         traits:'Tight Turn',                                                                                     pts:31},
+  {nation:'british',name:'Spitfire V L.F.',                   date:1942,sp:7, mph:374, ag:2,fp:2, type:'Fighter',         traits:'Great Dive, Rapid Roll',                                                                         pts:32},
+  {nation:'british',name:'Fairey Fulmar MkII',                date:1941,sp:5, mph:272, ag:2,fp:1, type:'Fighter',         traits:'Deep Pockets, Robust, -Underpowered-',                                                          pts:21},
+  {nation:'british',name:'B339E Buffalo Mk 1',                date:1941,sp:6, mph:313, ag:1,fp:1, type:'Fighter',         traits:'-Sluggish-',                                                                                     pts:8},
+  {nation:'british',name:'Hurricane IIC',                     date:1941,sp:7, mph:342, ag:1,fp:2, type:'Fighter',         traits:'Heavy Hitter, Robust',                                                                           pts:31},
+  {nation:'british',name:'Typhoon Ib',                        date:1941,sp:8, mph:412, ag:1,fp:2, type:'Fighter',         traits:'Great Dive, Heavy Hitter',                                                                       pts:31},
+  {nation:'british',name:'Martlet II',                        date:1941,sp:6, mph:320, ag:1,fp:2, type:'Fighter',         traits:'Robust',                                                                                         pts:23},
+  {nation:'british',name:'Martlet III',                       date:1941,sp:6, mph:316, ag:2,fp:1, type:'Fighter',         traits:'Robust, Rapid Roll',                                                                             pts:25},
+  {nation:'british',name:'Mustang I',                         date:1942,sp:8, mph:384, ag:2,fp:1, type:'Fighter',         traits:'Great Dive, Deep Pockets, -Poor Quality-',                                                       pts:28},
+  {nation:'british',name:'Mustang IA',                        date:1942,sp:8, mph:384, ag:2,fp:2, type:'Fighter',         traits:'Great Dive, Heavy Hitter, -Poor Quality-',                                                       pts:36},
+  {nation:'british',name:'Martlet IV',                        date:1942,sp:6, mph:300, ag:1,fp:2, type:'Fighter',         traits:'Robust',                                                                                         pts:23},
+  {nation:'british',name:'Spitfire IX',                       date:1943,sp:8, mph:410, ag:2,fp:2, type:'Fighter',         traits:'Tight Turn, Great Climb',                                                                        pts:37},
+  {nation:'british',name:'Fairey Firefly Mk I',               date:1943,sp:6, mph:316, ag:1,fp:2, type:'Fighter',         traits:'No Stalling, Heavy Hitter',                                                                      pts:26},
+  {nation:'british',name:'Spitfire XIV',                      date:1944,sp:9, mph:446, ag:2,fp:2, type:'Fighter',         traits:'Heavy Hitter, Tight Turn, Great Climb',                                                          pts:41},
+  {nation:'british',name:'Tempest V',                         date:1944,sp:9, mph:435, ag:2,fp:2, type:'Fighter',         traits:'Great Dive, Heavy Hitter',                                                                       pts:43},
+  {nation:'british',name:'Martlet V/Wildcat V',               date:1944,sp:6, mph:320, ag:1,fp:1, type:'Fighter',         traits:'Robust',                                                                                         pts:17},
+  // Heavy Fighters
+  {nation:'british',name:'Beaufighter 1c',                    date:1940,sp:6, mph:323, ag:1,fp:3, type:'Heavy Fighter',   traits:'Multi Engine (2), Robust, Heavy Hitter',                                                         pts:44},
+  {nation:'british',name:'Mosquito II',                       date:1941,sp:7, mph:366, ag:2,fp:3, type:'Heavy Fighter',   traits:'Multi Engine (2), Great Climb, Heavy Hitter, +Agile+',                                           pts:62},
+  {nation:'british',name:'Beaufighter VI',                    date:1942,sp:7, mph:333, ag:1,fp:3, type:'Heavy Fighter',   traits:'Multi Engine (2), Robust, Heavy Hitter, Turret (Rear FP +1)',                                    pts:49},
+  {nation:'british',name:'Mosquito FB VI',                    date:1943,sp:8, mph:386, ag:2,fp:3, type:'Heavy Fighter',   traits:'Multi Engine (2), Deep Pockets, Great Climb, Heavy Hitter, +Agile+',                            pts:67},
+  {nation:'british',name:'Beaufighter Mk X/XI C',             date:1944,sp:6, mph:323, ag:1,fp:3, type:'Heavy Fighter',   traits:'Multi Engine (2), Robust, Heavy Hitter',                                                         pts:44},
+  // Jets
+  {nation:'british',name:'Gloster Meteor I/III',              date:1944,sp:9, mph:436, ag:1,fp:2, type:'Jet Fighter',     traits:'+Jet 1+, Heavy Hitter, -Rough Ride-',                                                            pts:57},
+  // Bombers & Other Types
+  {nation:'british',name:'Fairey Swordfish',                  date:1936,sp:3, mph:143, ag:2,fp:0, type:'Torpedo Bomber',  traits:'Torpedo Bomber, Dive Bomber, Turret (Rear FP +1), +Biplane+',                                   pts:null},
+  {nation:'british',name:'Fairey Battle',                     date:1937,sp:5, mph:257, ag:1,fp:0, type:'Bomber',          traits:'Bomber, Turret (Rear FP +1), -Sluggish-',                                                        pts:null},
+  {nation:'british',name:'Armstrong Whitworth Whitley',       date:1937,sp:5, mph:230, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Robust, Multi Engine (2), Turret (Front FP +1, Rear FP +2)',                             pts:null},
+  {nation:'british',name:'Blenheim I',                        date:1937,sp:5, mph:274, ag:1,fp:0, type:'Bomber',          traits:'Bomber, Multi Engine (2), -Vulnerable-, Turret (360 FP +1)',                                     pts:null},
+  {nation:'british',name:'Blenheim IV',                       date:1938,sp:5, mph:266, ag:1,fp:0, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                                       pts:null},
+  {nation:'british',name:'Wellington IC',                     date:1938,sp:5, mph:235, ag:0,fp:null,type:'Bomber',        traits:'Bomber, +Robust+, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                             pts:null},
+  {nation:'british',name:'Short Sunderland',                  date:1938,sp:4, mph:211, ag:0,fp:0, type:'Bomber',          traits:'Robust, Multi Engine (4), Turret (360 FP +1, Front FP +1, Rear FP +2)',                          pts:null},
+  {nation:'british',name:'Westland Lysander',                 date:1938,sp:4, mph:212, ag:2,fp:0, type:'Recon',           traits:'Turret (Rear FP +1)',                                                                             pts:null},
+  {nation:'british',name:'Lockheed Hudson',                   date:1939,sp:5, mph:246, ag:1,fp:0, type:'Bomber',          traits:'Bomber, Tight Turn, Multi Engine (2), Turret (360 FP +1)',                                       pts:null},
+  {nation:'british',name:'Short Stirling',                    date:1940,sp:5, mph:270, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +1, Front FP +1, Rear FP +2)',                          pts:null},
+  {nation:'british',name:'Bristol Beaufort',                  date:1940,sp:5, mph:272, ag:1,fp:0, type:'Torpedo Bomber',  traits:'Torpedo Bomber, Turret (360 FP +1, Rear FP +1)',                                                 pts:null},
+  {nation:'british',name:'Fairey Albacore',                   date:1940,sp:4, mph:175, ag:2,fp:0, type:'Torpedo Bomber',  traits:'Torpedo Bomber, Dive Bomber, Turret (Rear FP +1), +Biplane+',                                   pts:null},
+  {nation:'british',name:'Martin Maryland MkII',              date:1940,sp:6, mph:304, ag:1,fp:1, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (Rear FP +1)',                                                   pts:null},
+  {nation:'british',name:'Handley Page Halifax I',            date:1941,sp:6, mph:280, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +1, Rear FP +1), -Vulnerable-',                         pts:null},
+  {nation:'british',name:'Martin Baltimore',                  date:1941,sp:6, mph:305, ag:1,fp:1, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                                       pts:null},
+  {nation:'british',name:'Hurricane IID',                     date:1942,sp:6, mph:316, ag:1,fp:0, type:'Ground Attack',   traits:'Can Opener, Robust, -Sluggish-',                                                                  pts:null},
+  {nation:'british',name:'Lancaster III',                     date:1942,sp:6, mph:286, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +1, Front FP +1, Rear FP +2), -Vulnerable-',             pts:null},
+  {nation:'british',name:'Mosquito B XVI',                    date:1943,sp:8, mph:415, ag:2,fp:null,type:'Bomber',        traits:'Bomber, Great Climb, Multi Engine (2), +Agile+',                                                  pts:null},
+  {nation:'british',name:'Fairey Barracuda',                  date:1943,sp:5, mph:228, ag:1,fp:0, type:'Torpedo Bomber',  traits:'Torpedo Bomber, Dive Bomber, Turret (Rear FP +1)',                                               pts:null},
+  {nation:'british',name:'Handley Page Halifax IIIB',         date:1944,sp:6, mph:282, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +1, Rear FP +2), -Vulnerable-',                         pts:null},
+  {nation:'british',name:'Beaufighter TF Mk X',               date:1944,sp:6, mph:323, ag:1,fp:3, type:'Torpedo Bomber',  traits:'Multi Engine (2), Robust, Heavy Hitter, Torpedo Bomber',                                         pts:null},
+
+  // ── GERMANY (LUFTWAFFE) ──
+  // Fighters
+  {nation:'germany',name:'Bf 109D',                           date:1938,sp:6, mph:292, ag:2,fp:1, type:'Fighter',         traits:'Great Dive',                                                                                     pts:20},
+  {nation:'germany',name:'Bf 109E',                           date:1940,sp:7, mph:354, ag:3,fp:1, type:'Fighter',         traits:'Great Climb, Great Dive',                                                                        pts:32},
+  {nation:'germany',name:'Bf 109F',                           date:1941,sp:8, mph:390, ag:3,fp:1, type:'Fighter',         traits:'Great Climb, Great Dive',                                                                        pts:36},
+  {nation:'germany',name:'Fw 190A',                           date:1941,sp:8, mph:408, ag:2,fp:3, type:'Fighter',         traits:'Robust, Rapid Roll',                                                                             pts:47},
+  {nation:'germany',name:'Bf 109G',                           date:1943,sp:8, mph:397, ag:2,fp:2, type:'Fighter',         traits:'Great Dive, Great Climb',                                                                        pts:37},
+  {nation:'germany',name:'Bf 109K',                           date:1944,sp:9, mph:442, ag:1,fp:3, type:'Fighter',         traits:'Great Climb, Heavy Hitter',                                                                      pts:43},
+  {nation:'germany',name:'Fw 190D',                           date:1944,sp:9, mph:440, ag:2,fp:2, type:'Fighter',         traits:'Robust, Great Dive',                                                                             pts:43},
+  {nation:'germany',name:'Fw 190F-8',                         date:1944,sp:8, mph:392, ag:1,fp:2, type:'Fighter',         traits:'Robust',                                                                                         pts:29},
+  {nation:'germany',name:'Ta 152',                            date:1945,sp:9, mph:469, ag:2,fp:2, type:'Fighter',         traits:'Heavy Hitter, Great Climb',                                                                      pts:43},
+  // Heavy Fighters
+  {nation:'germany',name:'Bf 110C',                           date:1939,sp:7, mph:349, ag:1,fp:2, type:'Heavy Fighter',   traits:'Great Dive, Heavy Hitter, Multi Engine (2), Turret (Rear FP +1), +Agile+',                      pts:49},
+  {nation:'germany',name:'Bf 110G',                           date:1943,sp:7, mph:370, ag:0,fp:3, type:'Heavy Fighter',   traits:'Great Dive, Heavy Hitter, Multi Engine (2), Turret (Rear FP +1), +Agile+',                      pts:49},
+  {nation:'germany',name:'Me 410A1/U2',                       date:1943,sp:8, mph:388, ag:0,fp:3, type:'Heavy Fighter',   traits:'Great Dive, Heavy Hitter, Multi Engine (2), Turret (Rear FP +2), +Agile+',                      pts:53},
+  {nation:'germany',name:'Ju 88C',                            date:1942,sp:6, mph:300, ag:1,fp:2, type:'Heavy Fighter',   traits:'Multi Engine (2), Heavy Hitter, Turret (Rear FP +1)',                                            pts:34},
+  {nation:'germany',name:'Ju 88G',                            date:1944,sp:7, mph:354, ag:1,fp:3, type:'Night Fighter',   traits:'Multi Engine (2), Heavy Hitter',                                                                 pts:43},
+  // Jets
+  {nation:'germany',name:'Me 262A',                           date:1944,sp:11,mph:540, ag:1,fp:3, type:'Jet Fighter',     traits:'+Jet 1+, Heavy Hitter, -Vulnerable-',                                                            pts:74},
+  {nation:'germany',name:'Me 262B',                           date:1945,sp:10,mph:497, ag:1,fp:3, type:'Jet Fighter',     traits:'+Jet 1+, Heavy Hitter, -Vulnerable-',                                                            pts:70},
+  {nation:'germany',name:'He 162A',                           date:1945,sp:11,mph:553, ag:2,fp:1, type:'Jet Fighter',     traits:'+Jet 1+, -Poor Quality-, -Vulnerable-',                                                          pts:55},
+  {nation:'germany',name:'Me 163 Komet',                      date:1944,sp:12,mph:596, ag:3,fp:1, type:'Jet Fighter',     traits:'+Rocket+, Great Climb, Heavy Hitter, -Vulnerable-',                                              pts:60},
+  // Bombers & Other Types
+  {nation:'germany',name:'Ju 52',                             date:1932,sp:3, mph:164, ag:0,fp:null,type:'Transport',     traits:'Bomber, Multi Engine (3), Turret (Rear, L, R FP +1), -Vulnerable-',                             pts:null},
+  {nation:'germany',name:'He 59',                             date:1935,sp:3, mph:137, ag:0,fp:null,type:'Torpedo Bomber', traits:'Torpedo Bomber, Multi Engine (2), Turret (360 FP +1), +Robust+',                               pts:null},
+  {nation:'germany',name:'Hs 123',                            date:1936,sp:4, mph:212, ag:2,fp:0, type:'Ground Attack',   traits:'Bomber, Robust, Tight Turn, +Biplane+',                                                          pts:null},
+  {nation:'germany',name:'Ju 87A Stuka',                      date:1937,sp:4, mph:199, ag:1,fp:0, type:'Dive Bomber',     traits:'Dive Bomber, Turret (Rear FP +1), -Vulnerable-, -Sluggish-',                                    pts:null},
+  {nation:'germany',name:'Hs 126',                            date:1938,sp:4, mph:221, ag:2,fp:0, type:'Recon',           traits:'Turret (Rear FP +1)',                                                                             pts:null},
+  {nation:'germany',name:'Do 17 Z-2',                         date:1938,sp:5, mph:255, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1), -Vulnerable-',                        pts:null},
+  {nation:'germany',name:'He 111H',                           date:1938,sp:5, mph:273, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Robust, Turret (360 FP +1, Rear FP +1)',                               pts:null},
+  {nation:'germany',name:'Ju 87B Stuka',                      date:1938,sp:5, mph:242, ag:1,fp:0, type:'Dive Bomber',     traits:'Dive Bomber, Turret (Rear FP +1), -Vulnerable-, -Sluggish-',                                    pts:null},
+  {nation:'germany',name:'Fi 167',                            date:1938,sp:4, mph:202, ag:2,fp:0, type:'Torpedo Bomber',  traits:'Dive Bomber, Turret (Rear FP +1), +Biplane+',                                                    pts:null},
+  {nation:'germany',name:'Ju 88A',                            date:1939,sp:6, mph:292, ag:1,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                                       pts:null},
+  {nation:'germany',name:'Dornier Do 215',                    date:1939,sp:5, mph:235, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1), -Vulnerable-',                                     pts:null},
+  {nation:'germany',name:'Fw 200 C Condor',                   date:1939,sp:5, mph:240, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +1, Rear FP +1), -Vulnerable-',                        pts:null},
+  {nation:'germany',name:'BV 222',                            date:1940,sp:5, mph:242, ag:0,fp:null,type:'Transport',     traits:'Multi Engine (6), Turret (360 FP +2, Rear FP +2), -Vulnerable-',                                pts:null},
+  {nation:'germany',name:'Ju 87D Stuka',                      date:1941,sp:5, mph:250, ag:1,fp:0, type:'Dive Bomber',     traits:'Dive Bomber, Turret (Rear FP +1), -Sluggish-',                                                   pts:null},
+  {nation:'germany',name:'Do 217',                            date:1941,sp:7, mph:347, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (L, R FP +1, Rear FP +2)',                                     pts:null},
+  {nation:'germany',name:'Fw 189 Uhu',                        date:1941,sp:4, mph:214, ag:2,fp:0, type:'Recon',           traits:'Great Climb, Multi Engine (2), Turret (Rear FP +1)',                                             pts:null},
+  {nation:'germany',name:'He 177 A',                          date:1942,sp:6, mph:303, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +1, Rear FP +2), -Vulnerable-',                        pts:null},
+  {nation:'germany',name:'Hs 129B-2',                         date:1942,sp:5, mph:253, ag:0,fp:1, type:'Ground Attack',   traits:'Can Opener, +Armoured+, Multi Engine (2)',                                                       pts:null},
+  {nation:'germany',name:'Ju 188 E-1',                        date:1943,sp:6, mph:310, ag:1,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Front FP +1, Rear FP +1)',                         pts:null},
+  {nation:'germany',name:'Ju 87G Stuka',                      date:1943,sp:4, mph:214, ag:1,fp:0, type:'Ground Attack',   traits:'Can Opener, Turret (Rear FP +1), -Sluggish-',                                                    pts:null},
+
+  // ── USA ──
+  // Fighters
+  {nation:'usa',   name:'P-26 Peashooter',                    date:1933,sp:5, mph:234, ag:2,fp:0, type:'Fighter',         traits:'Rapid Roll, -Poor Quality-',                                                                     pts:9},
+  {nation:'usa',   name:'P-40B/C Warhawk',                    date:1938,sp:7, mph:345, ag:2,fp:1, type:'Fighter',         traits:'Great Dive, Robust, -Poor Quality-',                                                             pts:25},
+  {nation:'usa',   name:'F4F-3 Wildcat',                      date:1940,sp:7, mph:328, ag:2,fp:1, type:'Fighter',         traits:'Robust, Rapid Roll',                                                                             pts:28},
+  {nation:'usa',   name:'F2A-2 Buffalo',                      date:1940,sp:6, mph:323, ag:2,fp:1, type:'Fighter',         traits:'Rapid Roll, -Vulnerable-',                                                                       pts:15},
+  {nation:'usa',   name:'F4F-4 Wildcat',                      date:1940,sp:6, mph:320, ag:1,fp:2, type:'Fighter',         traits:'Robust',                                                                                         pts:23},
+  {nation:'usa',   name:'P-43 Lancer',                        date:1940,sp:7, mph:356, ag:2,fp:1, type:'Fighter',         traits:'Great Climb, -Vulnerable-',                                                                      pts:18},
+  {nation:'usa',   name:'F2A-3 Buffalo',                      date:1941,sp:6, mph:321, ag:2,fp:1, type:'Fighter',         traits:'–',                                                                                              pts:18},
+  {nation:'usa',   name:'P-39D Airacobra',                    date:1941,sp:7, mph:359, ag:1,fp:2, type:'Fighter',         traits:'Heavy Hitter, -Poor Quality-',                                                                   pts:23},
+  {nation:'usa',   name:'P-38E Lightning',                    date:1941,sp:8, mph:393, ag:1,fp:2, type:'Heavy Fighter',   traits:'Multi Engine (2), Heavy Hitter, Great Climb, -Rough Ride-, +Agile+',                            pts:46},
+  {nation:'usa',   name:'P-40D/E Warhawk',                    date:1942,sp:7, mph:344, ag:2,fp:2, type:'Fighter',         traits:'Great Dive, Robust, -Poor Quality-',                                                             pts:32},
+  {nation:'usa',   name:'P-40F Warhawk',                      date:1942,sp:7, mph:362, ag:2,fp:2, type:'Fighter',         traits:'Rapid Roll, Robust',                                                                             pts:35},
+  {nation:'usa',   name:'P-51A Mustang',                      date:1942,sp:8, mph:390, ag:2,fp:1, type:'Fighter',         traits:'Great Dive, Deep Pockets, -Poor Quality-',                                                       pts:28},
+  {nation:'usa',   name:'P-38J Lightning',                    date:1943,sp:8, mph:420, ag:2,fp:2, type:'Heavy Fighter',   traits:'Multi Engine (2), Heavy Hitter, Great Dive, +Agile+',                                           pts:60},
+  {nation:'usa',   name:'P-47C Thunderbolt',                  date:1943,sp:8, mph:416, ag:1,fp:3, type:'Fighter',         traits:'Great Dive, Robust',                                                                             pts:39},
+  {nation:'usa',   name:'P-40N-1 Warhawk',                    date:1943,sp:8, mph:378, ag:2,fp:1, type:'Fighter',         traits:'Great Dive, Robust, Rapid Roll',                                                                 pts:28},
+  {nation:'usa',   name:'FM-2 Wildcat',                       date:1943,sp:7, mph:332, ag:2,fp:1, type:'Fighter',         traits:'Robust, Rapid Roll',                                                                             pts:28},
+  {nation:'usa',   name:'F6F Hellcat',                        date:1943,sp:8, mph:380, ag:2,fp:2, type:'Fighter',         traits:'Rapid Roll, Robust',                                                                             pts:39},
+  {nation:'usa',   name:'F4U-1 Corsair',                      date:1943,sp:8, mph:388, ag:2,fp:2, type:'Fighter',         traits:'Great Dive, Robust',                                                                             pts:39},
+  {nation:'usa',   name:'P-51B Mustang',                      date:1943,sp:9, mph:439, ag:2,fp:1, type:'Fighter',         traits:'Great Dive, Deep Pockets',                                                                       pts:34},
+  {nation:'usa',   name:'P-61 Black Widow',                   date:1944,sp:7, mph:366, ag:2,fp:3, type:'Night Fighter',   traits:'Heavy Hitter, Multi Engine (2), +Agile+',                                                       pts:60},
+  {nation:'usa',   name:'P-51D Mustang',                      date:1944,sp:9, mph:443, ag:2,fp:2, type:'Fighter',         traits:'Great Dive, Deep Pockets',                                                                       pts:43},
+  {nation:'usa',   name:'P-47D Thunderbolt',                  date:1944,sp:9, mph:433, ag:1,fp:3, type:'Fighter',         traits:'Great Dive, Robust',                                                                             pts:43},
+  {nation:'usa',   name:'P-38L Lightning',                    date:1944,sp:8, mph:414, ag:2,fp:2, type:'Heavy Fighter',   traits:'Multi Engine (2), Heavy Hitter, Great Dive, +Agile+',                                           pts:59},
+  {nation:'usa',   name:'P-47N Thunderbolt',                  date:1945,sp:9, mph:467, ag:1,fp:3, type:'Fighter',         traits:'Great Climb, Robust',                                                                            pts:44},
+  {nation:'usa',   name:'F4U-5 Corsair',                      date:1945,sp:9, mph:442, ag:2,fp:2, type:'Fighter',         traits:'Great Dive, Robust',                                                                             pts:43},
+  // Bombers & Other Types
+  {nation:'usa',   name:'TBD-1 Devastator',                   date:1937,sp:4, mph:206, ag:1,fp:0, type:'Torpedo Bomber',  traits:'Torpedo Bomber, Turret (Rear FP +1), -Sluggish-',                                               pts:null},
+  {nation:'usa',   name:'SBU-2 Vindicator',                   date:1937,sp:5, mph:243, ag:1,fp:0, type:'Dive Bomber',     traits:'Dive Bomber, Turret (Rear FP +1), -Sluggish-',                                                   pts:null},
+  {nation:'usa',   name:'PBY Catalina',                       date:1939,sp:4, mph:196, ag:0,fp:null,type:'Bomber',        traits:'Robust, Multi Engine (2), Turret (360 FP +1)',                                                   pts:null},
+  {nation:'usa',   name:'B-17C/D Flying Fortress',            date:1940,sp:6, mph:323, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +1, Rear FP +1)',                                      pts:null},
+  {nation:'usa',   name:'SBD-3 Dauntless',                    date:1941,sp:5, mph:255, ag:1,fp:1, type:'Dive Bomber',     traits:'Dive Bomber, Turret (Rear FP +1)',                                                               pts:null},
+  {nation:'usa',   name:'A-20C Boston III',                   date:1941,sp:7, mph:342, ag:1,fp:1, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (Rear FP +1)',                                                  pts:null},
+  {nation:'usa',   name:'B-25C Mitchell',                     date:1941,sp:6, mph:284, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                                      pts:null},
+  {nation:'usa',   name:'B-26A Marauder',                     date:1941,sp:6, mph:285, ag:1,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                                      pts:null},
+  {nation:'usa',   name:'B-24D Liberator',                    date:1941,sp:6, mph:303, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +2, Rear FP +2)',                                      pts:null},
+  {nation:'usa',   name:'C-47 Skytrain',                      date:1941,sp:4, mph:224, ag:0,fp:null,type:'Transport',     traits:'Transport, Multi Engine (2)',                                                                    pts:null},
+  {nation:'usa',   name:'B-17E/F Flying Fortress',            date:1942,sp:6, mph:318, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Robust, Turret (360 FP +2, Rear FP +2)',                              pts:null},
+  {nation:'usa',   name:'A-36A Apache',                       date:1942,sp:7, mph:365, ag:2,fp:1, type:'Dive Bomber',     traits:'Dive Bomber',                                                                                    pts:21},
+  {nation:'usa',   name:'TBF Avenger',                        date:1942,sp:6, mph:278, ag:0,fp:0, type:'Torpedo Bomber',  traits:'Torpedo Bomber, Robust, Turret (L, R, Rear FP +1), -Sluggish-',                                 pts:null},
+  {nation:'usa',   name:'B-26B Marauder',                     date:1942,sp:6, mph:317, ag:1,fp:1, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (360 FP +2, Rear FP +1)',                                      pts:null},
+  {nation:'usa',   name:'B-25J Mitchell',                     date:1943,sp:6, mph:275, ag:0,fp:3, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (360 FP +2, Rear FP +1)',                                      pts:null},
+  {nation:'usa',   name:'B-17G Flying Fortress',              date:1943,sp:6, mph:287, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Robust, Turret (360 FP +2, Front FP +1, Rear FP +2)',                  pts:null},
+  {nation:'usa',   name:'B-24H/J Liberator',                  date:1943,sp:6, mph:290, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +2, Front FP +1, Rear FP +2)',                         pts:null},
+  {nation:'usa',   name:'SB2C Helldiver',                     date:1944,sp:6, mph:295, ag:1,fp:1, type:'Dive Bomber',     traits:'Dive Bomber, Turret (Rear FP +1), -Sluggish-',                                                   pts:null},
+  {nation:'usa',   name:'B-26G Marauder',                     date:1944,sp:6, mph:283, ag:1,fp:3, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (360 FP +2, Rear FP +1)',                                      pts:null},
+  {nation:'usa',   name:'A-26B Invader',                      date:1944,sp:7, mph:373, ag:1,fp:3, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                                      pts:null},
+  {nation:'usa',   name:'A-26C Invader',                      date:1944,sp:7, mph:355, ag:1,fp:1, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                                      pts:null},
+  {nation:'usa',   name:'B-29 Superfortress',                 date:1944,sp:7, mph:357, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +2, Rear FP +2)',                                      pts:null},
+
+  // ── JAPAN ──
+  // Fighters
+  {nation:'japan', name:'Ki-27 (Nate)',                        date:1937,sp:6, mph:292, ag:3,fp:0, type:'Fighter',         traits:'No Stalling, -Vulnerable-',                                                                      pts:16},
+  {nation:'japan', name:'A5M4 (Claude)',                       date:1938,sp:5, mph:272, ag:2,fp:0, type:'Fighter',         traits:'No Stalling, -Vulnerable-',                                                                      pts:8},
+  {nation:'japan', name:'A6M2 Zero',                           date:1940,sp:7, mph:331, ag:3,fp:1, type:'Fighter',         traits:'No Stalling, Deep Pockets, -Vulnerable-',                                                        pts:31},
+  {nation:'japan', name:'Ki-43 I Hayabusa (Oscar)',            date:1941,sp:6, mph:308, ag:3,fp:1, type:'Fighter',         traits:'No Stalling, -Vulnerable-',                                                                      pts:22},
+  {nation:'japan', name:'F1M (Pete)',                          date:1941,sp:5, mph:243, ag:1,fp:0, type:'Fighter',         traits:'Biplane, Deep Pockets, Turret (Rear FP +1)',                                                     pts:15},
+  {nation:'japan', name:'A6M3 Zero',                           date:1942,sp:7, mph:343, ag:3,fp:2, type:'Fighter',         traits:'Tight Turn, -Vulnerable-',                                                                       pts:33},
+  {nation:'japan', name:'A6M2-N (Rufe)',                       date:1942,sp:5, mph:270, ag:2,fp:1, type:'Fighter',         traits:'Deep Pockets, Rapid Roll, -Vulnerable-',                                                         pts:17},
+  {nation:'japan', name:'Ki-44 Shoki (Tojo)',                  date:1942,sp:8, mph:376, ag:2,fp:1, type:'Fighter',         traits:'Great Climb, Great Dive',                                                                        pts:28},
+  {nation:'japan', name:'Ki-61 Hien (Tony)',                   date:1942,sp:7, mph:366, ag:3,fp:1, type:'Fighter',         traits:'Great Dive, Great Climb',                                                                        pts:32},
+  {nation:'japan', name:'Ki-45 Toryu (Nick)',                  date:1942,sp:7, mph:336, ag:1,fp:2, type:'Heavy Fighter',   traits:'Heavy Hitter, Turret (Rear FP +1), Multi Engine (2), +Agile+',                                  pts:47},
+  {nation:'japan', name:'Ki-43 IIb Hayabusa (Oscar)',          date:1943,sp:7, mph:329, ag:3,fp:1, type:'Fighter',         traits:'No Stalling, Deep Pockets',                                                                      pts:36},
+  {nation:'japan', name:'A6M5 Zero',                           date:1943,sp:7, mph:354, ag:3,fp:2, type:'Fighter',         traits:'Tight Turn, Deep Pockets, -Vulnerable-',                                                         pts:38},
+  {nation:'japan', name:'J2M Raiden (Jack)',                   date:1943,sp:8, mph:417, ag:2,fp:2, type:'Fighter',         traits:'Great Climb, Heavy Hitter, -Poor Quality-',                                                      pts:36},
+  {nation:'japan', name:'N1K1-J Shiden (George)',              date:1943,sp:8, mph:408, ag:3,fp:2, type:'Fighter',         traits:'Tight Turn, -Poor Quality-',                                                                     pts:40},
+  {nation:'japan', name:'N1K2-J Shiden-Kai (George)',          date:1944,sp:7, mph:371, ag:2,fp:2, type:'Fighter',         traits:'Tight Turn, Heavy Hitter, -Poor Quality-',                                                       pts:33},
+  {nation:'japan', name:'Ki-43 III Hayabusa (Oscar)',          date:1944,sp:7, mph:363, ag:3,fp:1, type:'Fighter',         traits:'Tight Turn',                                                                                     pts:31},
+  {nation:'japan', name:'Ki-61-II Hien (Tony)',                date:1944,sp:8, mph:385, ag:2,fp:2, type:'Fighter',         traits:'Great Dive, Great Climb',                                                                        pts:36},
+  {nation:'japan', name:'Ki-84 Hayate (Frank)',                date:1944,sp:8, mph:415, ag:2,fp:2, type:'Fighter',         traits:'Great Climb, Tight Turn, -Poor Quality-',                                                        pts:34},
+  {nation:'japan', name:'Ki-100 Goshikisen',                   date:1945,sp:7, mph:367, ag:3,fp:2, type:'Fighter',         traits:'Great Climb',                                                                                    pts:37},
+  // Bombers & Other Types
+  {nation:'japan', name:'H6K4 (Mavis)',                        date:1936,sp:4, mph:210, ag:0,fp:null,type:'Bomber',        traits:'-Vulnerable-, Multi Engine (4), Turret (360 FP +1, Rear FP +1)',                                pts:null},
+  {nation:'japan', name:'B5N (Kate)',                          date:1937,sp:5, mph:235, ag:1,fp:null,type:'Torpedo Bomber', traits:'Torpedo Bomber, Turret (Rear FP +1), -Vulnerable-',                                            pts:null},
+  {nation:'japan', name:'G3M2 (Nell)',                         date:1937,sp:5, mph:233, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), -Vulnerable-, Turret (360 FP +1, Rear FP +1)',                        pts:null},
+  {nation:'japan', name:'Ki-21-Ia (Sally)',                    date:1938,sp:5, mph:268, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1), -Vulnerable-',                                    pts:null},
+  {nation:'japan', name:'Ki-21-Ib (Sally)',                    date:1939,sp:6, mph:292, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1)',                                                   pts:null},
+  {nation:'japan', name:'D3A (Val)',                           date:1940,sp:5, mph:242, ag:2,fp:0, type:'Dive Bomber',     traits:'Dive Bomber, Turret (Rear FP +1), -Vulnerable-',                                                 pts:null},
+  {nation:'japan', name:'Ki-48 (Lily)',                        date:1940,sp:6, mph:314, ag:1,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1)',                                                   pts:null},
+  {nation:'japan', name:'G4M (Betty)',                         date:1940,sp:6, mph:292, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), -Vulnerable-, Turret (360 FP +1, Rear FP +1)',                        pts:null},
+  {nation:'japan', name:'E13A (Jake)',                         date:1941,sp:5, mph:234, ag:1,fp:null,type:'Recon',         traits:'Turret (Rear FP +1), Deep Pockets, -Sluggish-',                                                  pts:null},
+  {nation:'japan', name:'H8K (Emily)',                         date:1942,sp:6, mph:290, ag:0,fp:null,type:'Bomber',        traits:'Robust, Multi Engine (4), Turret (360 FP +2, Rear FP +1)',                                      pts:null},
+  {nation:'japan', name:'Ki-49-IIa (Helen)',                   date:1942,sp:6, mph:306, ag:1,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                                      pts:null},
+  {nation:'japan', name:'Ki-46 III (Dinah)',                   date:1943,sp:8, mph:391, ag:1,fp:null,type:'Recon',         traits:'Great Climb, -Vulnerable-, Multi Engine (2), +Agile+',                                          pts:null},
+  {nation:'japan', name:'D4Y Suisei (Judy)',                   date:1943,sp:7, mph:350, ag:1,fp:0, type:'Dive Bomber',     traits:'Dive Bomber, Turret (Rear FP +1), -Vulnerable-',                                                 pts:null},
+  {nation:'japan', name:'B6N Tenzan (Jill)',                   date:1943,sp:6, mph:300, ag:1,fp:null,type:'Torpedo Bomber', traits:'Torpedo Bomber, Turret (Rear FP +1), -Vulnerable-',                                            pts:null},
+  {nation:'japan', name:'B7A2 Ryusei (Grace)',                 date:1944,sp:7, mph:352, ag:2,fp:1, type:'Torpedo Bomber',  traits:'Torpedo Bomber, Dive Bomber, Turret (Rear FP +1), -Vulnerable-',                                pts:null},
+  {nation:'japan', name:'Ki-67 Hiryū (Peggy)',                 date:1944,sp:7, mph:334, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                                      pts:null},
+  {nation:'japan', name:'P1Y1 Ginga (Frances)',                date:1944,sp:7, mph:340, ag:1,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (Front FP +1, Rear FP +1)',                                    pts:null},
+
+  // ── USSR ──
+  // Fighters
+  {nation:'ussr',  name:'Polikarpov I-15',                     date:1934,sp:4, mph:220, ag:3,fp:0, type:'Fighter',         traits:'Tight Turn, +Biplane+, -Vulnerable-',                                                            pts:14},
+  {nation:'ussr',  name:'Polikarpov I-16',                     date:1934,sp:6, mph:324, ag:2,fp:1, type:'Fighter',         traits:'Tight Turn',                                                                                     pts:21},
+  {nation:'ussr',  name:'Polikarpov I-153',                    date:1939,sp:5, mph:265, ag:2,fp:1, type:'Fighter',         traits:'Tight Turn, +Biplane+',                                                                          pts:22},
+  {nation:'ussr',  name:'MiG-3',                               date:1940,sp:8, mph:398, ag:1,fp:1, type:'Fighter',         traits:'Great Dive, -Sluggish-',                                                                         pts:14},
+  {nation:'ussr',  name:'Yak-1',                               date:1940,sp:7, mph:335, ag:3,fp:1, type:'Fighter',         traits:'Tight Turn, -Poor Quality-',                                                                     pts:19},
+  {nation:'ussr',  name:'LaGG-3',                              date:1941,sp:7, mph:357, ag:2,fp:1, type:'Fighter',         traits:'Robust, Heavy Hitter, -Poor Quality-',                                                           pts:28},
+  {nation:'ussr',  name:'Hurricane II (USSR)',                  date:1941,sp:7, mph:342, ag:2,fp:1, type:'Fighter',         traits:'Tight Turn, Robust',                                                                             pts:24},
+  {nation:'ussr',  name:'Yak-7B',                              date:1942,sp:7, mph:373, ag:2,fp:1, type:'Fighter',         traits:'Great Climb, Heavy Hitter',                                                                      pts:28},
+  {nation:'ussr',  name:'Yak-1B',                              date:1942,sp:7, mph:367, ag:3,fp:1, type:'Fighter',         traits:'Tight Turn',                                                                                     pts:31},
+  {nation:'ussr',  name:'Lavochkin La-5',                      date:1942,sp:7, mph:373, ag:2,fp:2, type:'Fighter',         traits:'Robust, Rapid Roll, -Poor Quality-',                                                             pts:32},
+  {nation:'ussr',  name:'P-39 Airacobra (USSR)',               date:1942,sp:7, mph:359, ag:2,fp:1, type:'Fighter',         traits:'Heavy Hitter, -Poor Quality-',                                                                   pts:23},
+  {nation:'ussr',  name:'P-40E Warhawk (USSR)',                 date:1942,sp:7, mph:344, ag:2,fp:2, type:'Fighter',         traits:'Great Dive, Robust',                                                                             pts:35},
+  {nation:'ussr',  name:'Petlyakov Pe-3',                      date:1942,sp:7, mph:330, ag:2,fp:2, type:'Heavy Fighter',   traits:'Great Dive, Multi Engine (2), Turret (Rear FP +1), +Agile+',                                    pts:51},
+  {nation:'ussr',  name:'Yak-9D',                              date:1943,sp:7, mph:366, ag:2,fp:1, type:'Fighter',         traits:'Great Climb, Deep Pockets',                                                                      pts:28},
+  {nation:'ussr',  name:'Lavochkin La-5FN',                    date:1943,sp:8, mph:403, ag:2,fp:2, type:'Fighter',         traits:'Rapid Roll, -Poor Quality-',                                                                     pts:31},
+  {nation:'ussr',  name:'Yak-3',                               date:1944,sp:8, mph:407, ag:3,fp:1, type:'Fighter',         traits:'Tight Turn',                                                                                     pts:35},
+  {nation:'ussr',  name:'Yak-9U',                              date:1944,sp:8, mph:417, ag:2,fp:2, type:'Fighter',         traits:'Great Climb, Tight Turn',                                                                        pts:37},
+  {nation:'ussr',  name:'Lavochkin La-7',                      date:1944,sp:8, mph:411, ag:2,fp:2, type:'Fighter',         traits:'Rapid Roll, Great Climb, -Poor Quality-',                                                        pts:33},
+  {nation:'ussr',  name:'P-63 Kingcobra',                      date:1944,sp:8, mph:410, ag:1,fp:2, type:'Fighter',         traits:'Heavy Hitter, Rapid Roll',                                                                       pts:31},
+  // Bombers & Other Types
+  {nation:'ussr',  name:'Tupolev TB-3',                        date:1932,sp:3, mph:132, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +1, Rear FP +1)',                                      pts:null},
+  {nation:'ussr',  name:'SB-2',                                date:1936,sp:6, mph:280, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), -Vulnerable-, Turret (360 FP +1, Rear FP +1)',                        pts:null},
+  {nation:'ussr',  name:'SU-2',                                date:1940,sp:6, mph:302, ag:1,fp:1, type:'Bomber',          traits:'Bomber, Robust, Turret (L, R, Rear FP +1)',                                                      pts:null},
+  {nation:'ussr',  name:'AR-2',                                date:1940,sp:6, mph:319, ag:2,fp:null,type:'Dive Bomber',   traits:'Dive Bomber, Multi Engine (2), -Vulnerable-, Turret (360 FP +1, Rear FP +1)',                   pts:null},
+  {nation:'ussr',  name:'IL-4',                                date:1940,sp:5, mph:250, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), +Robust+, Turret (360 FP +1)',                                        pts:null},
+  {nation:'ussr',  name:'Pe-8',                                date:1940,sp:6, mph:275, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), -Vulnerable-, Turret (360 FP +1, Rear FP +2)',                        pts:null},
+  {nation:'ussr',  name:'Il-2 Sturmovik',                      date:1941,sp:5, mph:263, ag:1,fp:2, type:'Ground Attack',   traits:'+Armoured+, -Sluggish-',                                                                         pts:16},
+  {nation:'ussr',  name:'Petlyakov Pe-2',                      date:1941,sp:7, mph:361, ag:1,fp:0, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (360 FP +1, Rear FP +1)',                                      pts:null},
+  {nation:'ussr',  name:'Li-2',                                date:1941,sp:4, mph:224, ag:0,fp:0, type:'Transport',       traits:'Multi Engine (2), Turret (360 FP +1)',                                                           pts:null},
+  {nation:'ussr',  name:'Il-2m3 Sturmovik',                    date:1942,sp:5, mph:257, ag:1,fp:2, type:'Ground Attack',   traits:'+Armoured+, -Sluggish-, Turret (Rear FP +1)',                                                    pts:17},
+  {nation:'ussr',  name:'A-20 Havoc (USSR)',                   date:1942,sp:7, mph:342, ag:1,fp:1, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (Rear FP +1)',                                                  pts:null},
+  {nation:'ussr',  name:'Il-2 NS37 Sturmovik',                 date:1943,sp:5, mph:228, ag:1,fp:0, type:'Ground Attack',   traits:'+Armoured+, Can Opener, -Sluggish-, Turret (Rear FP +1)',                                       pts:null},
+  {nation:'ussr',  name:'Tupolev Tu-2S',                       date:1944,sp:7, mph:342, ag:1,fp:1, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (Rear FP +2)',                                                  pts:null},
+  {nation:'ussr',  name:'Il-10 Sturmovik',                     date:1945,sp:7, mph:342, ag:1,fp:2, type:'Ground Attack',   traits:'+Armoured+, -Sluggish-, Heavy Hitter, Turret (Rear FP +1)',                                     pts:28},
+
+  // ── ITALY ──
+  // Fighters
+  {nation:'italy', name:'Fiat CR.32',                          date:1934,sp:4, mph:220, ag:3,fp:1, type:'Fighter',         traits:'Tight Turn, +Biplane+, -Poor Quality-',                                                          pts:20},
+  {nation:'italy', name:'IMAM Ro.41',                          date:1937,sp:4, mph:200, ag:3,fp:0, type:'Fighter',         traits:'Biplane, Tight Turn, -Poor Quality-',                                                            pts:16},
+  {nation:'italy', name:'G.50 bis Freccia',                    date:1938,sp:6, mph:292, ag:3,fp:1, type:'Fighter',         traits:'Rapid Roll, -Poor Quality-',                                                                     pts:23},
+  {nation:'italy', name:'Fiat CR.42 Falco',                    date:1938,sp:5, mph:274, ag:3,fp:1, type:'Fighter',         traits:'Tight Turn, +Biplane+, -Poor Quality-',                                                          pts:24},
+  {nation:'italy', name:'Macchi C.200 Saetta',                 date:1939,sp:6, mph:313, ag:3,fp:1, type:'Fighter',         traits:'Tight Turn, -Poor Quality-',                                                                     pts:24},
+  {nation:'italy', name:'Macchi C.202 Folgore',                date:1941,sp:7, mph:372, ag:2,fp:1, type:'Fighter',         traits:'Tight Turn, -Poor Quality-',                                                                     pts:21},
+  {nation:'italy', name:'Reggiane Re.2001 Falco II',           date:1941,sp:7, mph:337, ag:2,fp:1, type:'Fighter',         traits:'Tight Turn, -Poor Quality-',                                                                     pts:21},
+  {nation:'italy', name:'Reggiane Re.2002 Ariete',             date:1942,sp:7, mph:329, ag:2,fp:1, type:'Fighter',         traits:'Robust, Rapid Roll',                                                                             pts:28},
+  {nation:'italy', name:'Reggiane Re.2005 Sagittario',         date:1943,sp:8, mph:389, ag:2,fp:3, type:'Fighter',         traits:'Great Climb, Rapid Roll, -Rough Ride-',                                                          pts:39},
+  {nation:'italy', name:'Fiat G.55 Centauro',                  date:1943,sp:8, mph:391, ag:2,fp:2, type:'Fighter',         traits:'Tight Turn, Great Climb',                                                                        pts:37},
+  {nation:'italy', name:'Macchi C.205 Veltro',                 date:1943,sp:8, mph:400, ag:2,fp:2, type:'Fighter',         traits:'Tight Turn, -Poor Quality-',                                                                     pts:32},
+  // Bombers & Other Types
+  {nation:'italy', name:'IMAM Ro-37 bis',                      date:1935,sp:4, mph:210, ag:2,fp:0, type:'Recon',           traits:'Biplane, Turret (Rear FP +1)',                                                                   pts:null},
+  {nation:'italy', name:'Breda Ba.65',                         date:1936,sp:5, mph:270, ag:1,fp:1, type:'Ground Attack',   traits:'Bomber, -Sluggish-',                                                                             pts:null},
+  {nation:'italy', name:'Fiat BR.20 Cicogna',                  date:1936,sp:5, mph:273, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (360 FP +1)',                                                   pts:null},
+  {nation:'italy', name:'SM.79 Sparviero',                     date:1936,sp:5, mph:270, ag:1,fp:0, type:'Bomber',          traits:'Bomber, Multi Engine (3), Turret (L, R FP +1, Rear FP +1)',                                     pts:null},
+  {nation:'italy', name:'P.108 Bombardiere',                   date:1941,sp:6, mph:295, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (4), Turret (360 FP +1, L & R FP +1)',                                     pts:null},
+  {nation:'italy', name:'SM.79 III Sparviero',                 date:1942,sp:6, mph:295, ag:1,fp:0, type:'Torpedo Bomber',  traits:'Torpedo Bomber, Multi Engine (3), Turret (L & R FP +1, Rear FP +1)',                            pts:null},
+
+  // ── FRANCE ──
+  // Fighters
+  {nation:'france',name:'Potez 630',                           date:1938,sp:5, mph:275, ag:1,fp:1, type:'Heavy Fighter',   traits:'Multi Engine (2), Turret (Rear FP +1), +Agile+, -Poor Quality-',                               pts:28},
+  {nation:'france',name:'Morane-Saulnier M.S.406',             date:1939,sp:6, mph:303, ag:2,fp:1, type:'Fighter',         traits:'Robust, Rapid Roll, -Poor Quality-',                                                             pts:22},
+  {nation:'france',name:'Bloch MB.152',                        date:1939,sp:6, mph:316, ag:2,fp:1, type:'Fighter',         traits:'Great Dive, -Poor Quality-',                                                                     pts:17},
+  {nation:'france',name:'Curtiss H75',                         date:1939,sp:6, mph:313, ag:2,fp:1, type:'Fighter',         traits:'Rapid Roll, Robust',                                                                             pts:25},
+  {nation:'france',name:'Potez 631',                           date:1939,sp:6, mph:276, ag:1,fp:1, type:'Heavy Fighter',   traits:'Multi Engine (2), Turret (Rear FP +1), +Agile+, -Poor Quality-',                               pts:30},
+  {nation:'france',name:'Caudron C.714',                       date:1940,sp:6, mph:283, ag:2,fp:1, type:'Fighter',         traits:'Tight Turn, -Underpowered-',                                                                     pts:17},
+  {nation:'france',name:'Dewoitine D.520',                     date:1940,sp:7, mph:347, ag:3,fp:1, type:'Fighter',         traits:'Rapid Roll, -Poor Quality-',                                                                     pts:27},
+  // Bombers & Other Types
+  {nation:'france',name:'Bloch MB.210',                        date:1936,sp:4, mph:200, ag:0,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (Rear FP +1), -Vulnerable-',                                   pts:null},
+  {nation:'france',name:'Loire 401',                           date:1939,sp:5, mph:236, ag:1,fp:1, type:'Dive Bomber',     traits:'Dive Bomber',                                                                                    pts:null},
+  {nation:'france',name:'Potez 631-1',                         date:1939,sp:5, mph:264, ag:0,fp:1, type:'Bomber',          traits:'Multi Engine (2), Turret (Front FP +1, Rear FP +1)',                                            pts:null},
+  {nation:'france',name:'Potez 633 B2',                        date:1939,sp:5, mph:272, ag:1,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (Front FP +1, Rear FP +1)',                                    pts:null},
+  {nation:'france',name:'Lioré-et-Olivier LeO 451',            date:1938,sp:6, mph:308, ag:1,fp:null,type:'Bomber',        traits:'Bomber, Multi Engine (2), Turret (Front FP +1, Rear FP +1), -Vulnerable-',                     pts:null},
+  {nation:'france',name:'Bréguet 693',                         date:1940,sp:6, mph:304, ag:1,fp:1, type:'Bomber',          traits:'Bomber, Multi Engine (2), Turret (Rear FP +1)',                                                  pts:null},
+  {nation:'france',name:'Latécoère 298',                       date:1938,sp:4, mph:183, ag:1,fp:0, type:'Torpedo Bomber',  traits:'Torpedo Bomber, +Robust+, Turret (Rear FP +1)',                                                 pts:null},
+  {nation:'france',name:'Bloch MB.131',                        date:1938,sp:4, mph:217, ag:0,fp:null,type:'Recon',         traits:'Bomber, Multi Engine (2), Turret (Front & Rear FP +1), -Vulnerable-',                          pts:null},
+
+  // ── FINLAND ──
+  {nation:'finland',name:'Bristol Bulldog',                    date:1935,sp:4, mph:178, ag:3,fp:0, type:'Fighter',         traits:'Biplane, Tight Turn, -Vulnerable-',                                                              pts:14},
+  {nation:'finland',name:'Fokker D.XXI-3',                    date:1939,sp:6, mph:282, ag:2,fp:0, type:'Fighter',         traits:'Tight Turn',                                                                                     pts:15},
+  {nation:'finland',name:'Fokker D.XXI-4',                    date:1940,sp:5, mph:272, ag:2,fp:0, type:'Fighter',         traits:'Tight Turn',                                                                                     pts:13},
+  {nation:'finland',name:'Brewster B239E',                     date:1940,sp:6, mph:297, ag:2,fp:1, type:'Fighter',         traits:'Rapid Roll',                                                                                     pts:20},
+  {nation:'finland',name:'VL Myrsky II',                      date:1944,sp:7, mph:329, ag:2,fp:2, type:'Fighter',         traits:'Rapid Roll, -Poor Quality-',                                                                     pts:27},
+
+  // ── AUSTRALIA ──
+  {nation:'australia',name:'CAC Boomerang',                    date:1942,sp:6, mph:305, ag:2,fp:1, type:'Fighter',         traits:'Rapid Roll, Robust, -Poor Quality-',                                                             pts:22},
+  {nation:'australia',name:'CAC Wirraway',                     date:1939,sp:4, mph:220, ag:1,fp:0, type:'Dive Bomber',     traits:'Dive Bomber, -Sluggish-, Turret (Rear FP +1)',                                                   pts:null},
+];
+
+const PILOT_SKILLS = [
+  { key:2, label:'Rookie (Skill 2)',  bonus:25 },
+  { key:3, label:'Regular (Skill 3)', bonus:50 },
+  { key:4, label:'Veteran (Skill 4)', bonus:75 },
+  { key:5, label:'Ace (Skill 5)',     bonus:100 },
+];
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let activeNation = 'british';
+let searchText   = '';
+let roster       = [];   // [{uid, ac, skill}]
+let nextUid      = 1;
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Set initial mobile layout state
+  const body = document.getElementById('appBody');
+  if (body) body.classList.add('show-roster');
+  renderNationTabs();
+  renderAircraftList();
+  renderRoster();
+  document.getElementById('acSearch').addEventListener('input', e => {
+    searchText = e.target.value.toLowerCase();
+    renderAircraftList();
+  });
+  document.getElementById('ptLimit').addEventListener('input', () => renderRoster());
+});
+
+// ════════════════════════════════════════════
+//  NATION TABS
+// ════════════════════════════════════════════
+function renderNationTabs() {
+  const container = document.getElementById('nationTabs');
+  container.innerHTML = NATIONS.map(n =>
+    `<button class="nation-tab${n.id===activeNation?' active':''}" onclick="setNation('${n.id}')">
+      ${n.flag} ${n.label}
+    </button>`
+  ).join('');
+}
+
+function setNation(id) {
+  activeNation = id;
+  renderNationTabs();
+  renderAircraftList();
+}
+
+// ════════════════════════════════════════════
+//  AIRCRAFT LIST — grouped by type
+// ════════════════════════════════════════════
+
+// Display order for type sections
+const TYPE_ORDER = [
+  'Fighter',
+  'Heavy Fighter',
+  'Jet Fighter',
+  'Night Fighter',
+  'Bombers & Other Types',
+];
+
+// Types that collapse into the Bombers & Other Types section (mirrors Wing Commander PDF)
+const BOMBER_TYPES = new Set([
+  'Bomber',
+  'Dive Bomber',
+  'Torpedo Bomber',
+  'Ground Attack',
+  'Recon',
+  'Transport',
+]);
+
+// Which sections are collapsed (by nation+type key)
+const collapsedSections = {};
+
+function sectionKey(type) { return `${activeNation}__${type}`; }
+
+function toggleSection(type) {
+  const key = sectionKey(type);
+  collapsedSections[key] = !collapsedSections[key];
+  // toggle DOM directly for instant response
+  const body = document.getElementById(`sec-body-${CSS.escape(type)}`);
+  const chev = document.getElementById(`sec-chev-${CSS.escape(type)}`);
+  if (body) body.classList.toggle('collapsed', collapsedSections[key]);
+  if (chev) chev.classList.toggle('collapsed', collapsedSections[key]);
+}
+
+function renderAircraftList() {
+  let list = AIRCRAFT.filter(a => a.nation === activeNation);
+  if (searchText) list = list.filter(a =>
+    a.name.toLowerCase().includes(searchText) ||
+    a.traits.toLowerCase().includes(searchText) ||
+    a.type.toLowerCase().includes(searchText)
+  );
+  list.sort((a,b) => a.date - b.date);
+
+  const container = document.getElementById('aircraftList');
+  if (!list.length) {
+    container.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:12px;text-align:center;padding:20px;">No aircraft found</div>';
+    return;
+  }
+
+  // Group by display section — bomber-family types all go into one bucket
+  const grouped = {};
+  list.forEach(ac => {
+    const section = BOMBER_TYPES.has(ac.type) ? 'Bombers & Other Types' : ac.type;
+    if (!grouped[section]) grouped[section] = [];
+    grouped[section].push(ac);
+  });
+
+  // Sort sections by TYPE_ORDER, then anything unexpected alphabetically
+  const orderedTypes = [
+    ...TYPE_ORDER.filter(t => grouped[t]),
+    ...Object.keys(grouped).filter(t => !TYPE_ORDER.includes(t)).sort(),
+  ];
+
+  container.innerHTML = orderedTypes.map(section => {
+    const acs = grouped[section];
+    const key = sectionKey(section);
+    const collapsed = !!collapsedSections[key];
+    const safeId = section.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '');
+
+    const cards = acs.map(ac => {
+      const noPts = ac.pts === null;
+      const idx = AIRCRAFT.indexOf(ac);
+      // For the combined section, show the real sub-type as a badge
+      const subType = (section === 'Bombers & Other Types') ? `<span style="font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-left:4px;">${ac.type}</span>` : '';
+      return `<div class="ac-card${noPts?' no-pts':''}" onclick="addAircraft(${idx})">
+        <div class="ac-card-info">
+          <div class="ac-card-name">${ac.name}${subType}</div>
+          <div class="ac-card-meta">${ac.date} · ${ac.mph}mph</div>
+          <div class="ac-card-stats">
+            <span class="stat-pip stat-sp">SP ${ac.sp}</span>
+            <span class="stat-pip stat-ag">AG ${ac.ag}</span>
+            <span class="stat-pip stat-fp">FP ${ac.fp===null?'–':ac.fp}</span>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="ac-pts">${noPts ? '–' : ac.pts}</div>
+          <div class="ac-pts-label">${noPts ? 'scenario' : 'base pts'}</div>
+        </div>
+        <div class="add-cross">+</div>
+      </div>`;
+    }).join('');
+
+    return `
+      <div class="ac-section-header" onclick="toggleSection('${section}')">
+        <span class="ac-section-label">${section}</span>
+        <span class="ac-section-line"></span>
+        <span class="ac-section-count">${acs.length}</span>
+        <span class="ac-section-chevron${collapsed?' collapsed':''}" id="sec-chev-${safeId}">▼</span>
+      </div>
+      <div class="ac-section-body${collapsed?' collapsed':''}" id="sec-body-${safeId}">
+        ${cards}
+      </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+//  ROSTER MANAGEMENT
+// ════════════════════════════════════════════
+function addAircraft(idx) {
+  const ac = AIRCRAFT[idx];
+  roster.push({ uid: nextUid++, ac, skill: 3 });
+  renderRoster();
+
+}
+
+function removeEntry(uid) {
+  roster = roster.filter(e => e.uid !== uid);
+  renderRoster();
+}
+
+function changeSkill(uid, val) {
+  const e = roster.find(r => r.uid === uid);
+  if (e) { e.skill = parseInt(val); renderRoster(); }
+}
+
+function clearRoster() {
+  if (roster.length && !confirm('Clear entire roster?')) return;
+  roster = [];
+  renderRoster();
+}
+
+function entryPts(e) {
+  if (e.ac.pts === null) return 0;
+  const sk = PILOT_SKILLS.find(s => s.key === e.skill);
+  return e.ac.pts + (sk ? sk.bonus : 50);
+}
+
+function renderRoster() {
+  const limit = parseInt(document.getElementById('ptLimit').value) || 0;
+  const total = roster.reduce((s,e) => s + entryPts(e), 0);
+  const count = roster.length;
+
+  document.getElementById('metaCount').textContent = count;
+  const badge = document.getElementById('rosterBadge');
+  if (badge) badge.textContent = count;
+  const ptsEl = document.getElementById('metaPts');
+  ptsEl.textContent = total;
+  ptsEl.className = 'meta-val' + (total > limit ? ' over-limit' : '');
+  document.getElementById('metaLimit').textContent = `/ ${limit}`;
+
+  const pct = limit > 0 ? Math.min(100, (total / limit) * 100) : 0;
+  const bar = document.getElementById('ptsBar');
+  bar.style.width = pct + '%';
+  bar.className = 'pts-bar-fill' + (total > limit ? ' over' : '');
+
+  const body = document.getElementById('rosterBody');
+  const empty = document.getElementById('rosterEmpty');
+
+  if (!roster.length) {
+    empty.style.display = '';
+    body.querySelectorAll('.squadron-group').forEach(el => el.remove());
+    return;
+  }
+  empty.style.display = 'none';
+
+  // Group by nation
+  const groups = {};
+  roster.forEach(e => {
+    const k = e.ac.nation;
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(e);
+  });
+
+  body.querySelectorAll('.squadron-group').forEach(el => el.remove());
+
+  const nationNames = { british:'British (RAF)', germany:'Germany (Luftwaffe)',
+    usa:'USA', japan:'Japan', ussr:'USSR', italy:'Italy',
+    france:'France', finland:'Finland', australia:'Australia' };
+
+  Object.entries(groups).forEach(([nat, entries]) => {
+    const grp = document.createElement('div');
+    grp.className = 'squadron-group';
+    const natName = nationNames[nat] || nat;
+    grp.innerHTML = `<div class="group-label">${natName}</div>` +
+      entries.map(e => renderEntry(e)).join('');
+    body.appendChild(grp);
+  });
+}
+
+function renderEntry(e) {
+  const pts = entryPts(e);
+  const skillLabel = ['','','Rookie','Regular','Veteran','Ace'][e.skill] || '';
+  const skillClass = `skill-${e.skill}`;
+  const traitsHtml = e.ac.traits.split(',').map(t => {
+    t = t.trim();
+    let cls = '';
+    if (t.startsWith('+')) cls = 'trait-positive';
+    else if (t.startsWith('-')) cls = 'trait-negative';
+    return `<span class="${cls}">${t}</span>`;
+  }).join(', ');
+
+  const isScenario = e.ac.pts === null;
+  const skillOptions = PILOT_SKILLS.map(s =>
+    `<option value="${s.key}"${e.skill===s.key?' selected':''}>${s.label} (+${s.bonus})</option>`
+  ).join('');
+  const pilotCol = isScenario
+    ? `<div class="pilot-select-wrap"><span class="entry-skill-badge skill-3">Regular</span></div>`
+    : `<div class="pilot-select-wrap">
+        <span class="entry-skill-badge ${skillClass}">${skillLabel}</span>
+        <select class="pilot-skill-select" onchange="changeSkill(${e.uid}, this.value)">${skillOptions}</select>
+      </div>`;
+
+  return `<div class="roster-entry" id="entry-${e.uid}">
+    <div>
+      <div class="entry-name">${e.ac.name}</div>
+      <div class="entry-type">${e.ac.type} · ${e.ac.date} · ${e.ac.mph}mph</div>
+      <div class="entry-stats">
+        <span class="stat-pip stat-sp">SP ${e.ac.sp}</span>
+        <span class="stat-pip stat-ag">AG ${e.ac.ag}</span>
+        <span class="stat-pip stat-fp">FP ${e.ac.fp===null?'–':e.ac.fp}</span>
+      </div>
+      <div class="entry-traits">${traitsHtml}</div>
+    </div>
+    ${pilotCol}
+    <div class="entry-pts-col">
+      <div class="entry-pts">${e.ac.pts===null?'–':pts}</div>
+      <div class="entry-pts-label">pts</div>
+      <button class="entry-delete" onclick="removeEntry(${e.uid})" title="Remove">✕</button>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════
+//  SAVE / LOAD
+// ════════════════════════════════════════════
+function getSaves() {
+  try { return JSON.parse(localStorage.getItem('brs_saves') || '{}'); }
+  catch { return {}; }
+}
+function putSaves(saves) {
+  localStorage.setItem('brs_saves', JSON.stringify(saves));
+}
+
+let modalMode = 'save';
+
+function openModal(mode) {
+  modalMode = mode;
+  const overlay = document.getElementById('modalOverlay');
+  document.getElementById('modalTitle').textContent = mode === 'save' ? 'Save Roster' : 'Load Roster';
+  renderModalBody();
+  overlay.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function renderModalBody() {
+  const body = document.getElementById('modalBody');
+  const footer = document.getElementById('modalFooter');
+  const saves = getSaves();
+  const keys = Object.keys(saves).sort((a,b) => saves[b].ts - saves[a].ts);
+
+  if (modalMode === 'save') {
+    const currentName = document.getElementById('rosterName').value || 'My Roster';
+    body.innerHTML = `
+      <div style="margin-bottom:12px;font-size:11px;letter-spacing:.1em;color:var(--olive-light);text-transform:uppercase;">Save as</div>
+      <input class="new-save-name" id="saveNameInput" type="text" value="${currentName}" placeholder="Roster name...">
+      ${keys.length ? `<div style="margin:12px 0 6px;font-size:11px;letter-spacing:.1em;color:var(--olive-light);text-transform:uppercase;">Existing saves (click to overwrite)</div>
+      <ul class="save-list">${keys.map(k => `
+        <li class="save-item" onclick="overwriteSave('${k}')">
+          <div>
+            <div class="save-item-name">${saves[k].name}</div>
+            <div class="save-item-meta">${saves[k].count} aircraft · ${saves[k].pts} pts · ${new Date(saves[k].ts).toLocaleDateString()}</div>
+          </div>
+          <button class="save-item-del" onclick="deleteSave(event,'${k}')">🗑</button>
+        </li>`).join('')}</ul>` : ''}
+    `;
+    footer.innerHTML = `
+      <button class="btn btn-ghost" style="color:#666;border-color:#ccc" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-amber" onclick="doSave()">Save Roster</button>
+    `;
+  } else {
+    body.innerHTML = keys.length
+      ? `<ul class="save-list">${keys.map(k => `
+          <li class="save-item" onclick="doLoad('${k}')">
+            <div>
+              <div class="save-item-name">${saves[k].name}</div>
+              <div class="save-item-meta">${saves[k].count} aircraft · ${saves[k].pts} pts · ${new Date(saves[k].ts).toLocaleDateString()}</div>
+            </div>
+            <button class="save-item-del" onclick="deleteSave(event,'${k}')">🗑</button>
+          </li>`).join('')}</ul>`
+      : `<div style="text-align:center;padding:30px;color:var(--olive-light);font-size:13px;">No saved rosters yet.</div>`;
+    footer.innerHTML = `<button class="btn btn-ghost" style="color:#666;border-color:#ccc" onclick="closeModal()">Close</button>`;
+  }
+}
+
+function doSave() {
+  const name = document.getElementById('saveNameInput').value.trim() || 'Unnamed Roster';
+  const key = 'roster_' + Date.now();
+  const saves = getSaves();
+  saves[key] = serializeRoster(name);
+  putSaves(saves);
+  closeModal();
+}
+
+function overwriteSave(key) {
+  const name = document.getElementById('saveNameInput').value.trim() || 'Unnamed Roster';
+  const saves = getSaves();
+  saves[key] = serializeRoster(name);
+  putSaves(saves);
+  closeModal();
+}
+
+function doLoad(key) {
+  const saves = getSaves();
+  const data = saves[key];
+  if (!data) return;
+  document.getElementById('rosterName').value = data.name;
+  document.getElementById('ptLimit').value = data.limit || 200;
+  roster = data.roster.map(r => {
+    const ac = AIRCRAFT.find(a => a.name === r.acName && a.nation === r.nation);
+    if (!ac) return null;
+    return { uid: nextUid++, ac, skill: r.skill };
+  }).filter(Boolean);
+  renderRoster();
+  closeModal();
+}
+
+function deleteSave(e, key) {
+  e.stopPropagation();
+  if (!confirm('Delete this saved roster?')) return;
+  const saves = getSaves();
+  delete saves[key];
+  putSaves(saves);
+  renderModalBody();
+}
+
+function serializeRoster(name) {
+  const limit = parseInt(document.getElementById('ptLimit').value) || 200;
+  const total = roster.reduce((s,e) => s + entryPts(e), 0);
+  return {
+    name,
+    limit,
+    ts: Date.now(),
+    count: roster.length,
+    pts: total,
+    roster: roster.map(e => ({ acName: e.ac.name, nation: e.ac.nation, skill: e.skill }))
+  };
+}
+
+// ════════════════════════════════════════════
+//  MOBILE TAB SWITCHER
+// ════════════════════════════════════════════
+let mobileTab = 'roster'; // default view on mobile
+
+function switchMobileTab(tab) {
+  mobileTab = tab;
+  const body = document.getElementById('appBody');
+  const btnBrowser = document.getElementById('tabBrowser');
+  const btnRoster  = document.getElementById('tabRoster');
+  body.classList.remove('show-browser', 'show-roster');
+  if (tab === 'browser') {
+    body.classList.add('show-browser');
+    btnBrowser.classList.add('active');
+    btnRoster.classList.remove('active');
+  } else {
+    body.classList.add('show-roster');
+    btnRoster.classList.add('active');
+    btnBrowser.classList.remove('active');
+  }
+}
+
+// Mobile auto-switch is handled inside addAircraft()
+
+
+// ════════════════════════════════════════════
+//  RULES REFERENCE DATA
+// ════════════════════════════════════════════
+const RULES = {
+  // ── POSITIVE TRAITS ──
+  'Agile': {
+    type: 'positive', label: 'Positive Trait',
+    desc: `This multi-engine aircraft is as agile as a single engine fighter. It can dodge shooting hits using Agility + Pilot Skill, use the Outmanoeuvre action, and be outmanoeuvred like a single engine fighter.`
+  },
+  'Armoured': {
+    type: 'positive', label: 'Positive Trait',
+    desc: `Some aircraft carried so much armour they were virtually bullet-proof. Whenever an armoured plane is shot at, reduce the number of dice rolled for the attack by one.`
+  },
+  'Biplane': {
+    type: 'positive', label: 'Positive Trait',
+    desc: `A biplane gets a free 45° turn at the start of its move. A biplane cannot Climb for Advantage within 9" of enemy aircraft. A biplane adds 3" instead of 6" when diving.`
+  },
+  'Jet 1': {
+    type: 'positive', label: 'Positive Trait — Jet (Gen 1)',
+    desc: `A 1st generation jet gains one Advantage level when it activates if no enemy is within 9" of it. Enemies may only Climb for Advantage within 9" of a jet if they are a later generation jet.`
+  },
+  'Jet 2': {
+    type: 'positive', label: 'Positive Trait — Jet (Gen 2)',
+    desc: `A 2nd generation jet gains one Advantage level when it activates if no enemy is within 9" of it. It is treated as later generation than Gen 1 jets for the purposes of Climbing for Advantage.`
+  },
+  'Rocket': {
+    type: 'positive', label: 'Positive Trait — Rocket',
+    desc: `A rocket aircraft gains one Advantage level when it activates if no enemy is within 9" of it. A squadron including rocket aircraft automatically gains one Boom Chit at the end of each turn as it rapidly consumes fuel.`
+  },
+  'Robust': {
+    type: 'positive', label: 'Positive Trait',
+    desc: `This aircraft is ruggedly constructed and harder to shoot down. It may re-roll one dice when taking a Retention test.`
+  },
+  'Tight Turn': {
+    type: 'positive', label: 'Trait',
+    desc: `This aircraft has exceptional turning ability. It can make an additional 45° turn during its movement at no cost. Play the Tight Turn trait card for full effects.`
+  },
+  'Great Dive': {
+    type: 'positive', label: 'Trait',
+    desc: `The plane's heavy engine and low-drag airframe meant it could dive faster. When burning Advantage to dive, add the plane's maximum move (instead of the standard 6") to the dive distance.`
+  },
+  'Great Climb': {
+    type: 'positive', label: 'Trait',
+    desc: `A powerful engine and thin wings let this plane out-climb its enemies. In reaction to an enemy plane within 12" climbing for Advantage, the enemy must pass a Manoeuvre test or fail to gain Advantage.`
+  },
+  'Rapid Roll': {
+    type: 'positive', label: 'Trait',
+    desc: `This aircraft has an excellent roll rate, allowing it to rapidly change direction. Play the Rapid Roll trait card for full effects during an Outmanoeuvre action.`
+  },
+  'Heavy Hitter': {
+    type: 'positive', label: 'Trait',
+    desc: `Special weapons and tactics can be devastating against multi-engine aircraft. On a friendly plane shooting at a Disadvantaged multi-engine plane, an undodged critical hit inflicts two Boom Chits instead of one.`
+  },
+  'Deep Pockets': {
+    type: 'positive', label: 'Trait',
+    desc: `This aircraft carries additional fuel or ammunition, extending its combat radius. Play the Deep Pockets trait card for full scenario-specific effects.`
+  },
+  'No Stalling': {
+    type: 'positive', label: 'Trait',
+    desc: `This aircraft has exceptional low-speed handling and never stalls, regardless of its speed during manoeuvres.`
+  },
+  'Can Opener': {
+    type: 'positive', label: 'Trait',
+    desc: `This aircraft is equipped with heavy anti-tank or armour-piercing weapons, making it extremely effective against armoured ground targets.`
+  },
+  'Buzz Saw': {
+    type: 'positive', label: 'Trait',
+    desc: `This aircraft has an exceptionally powerful and concentrated forward armament. Play the Buzz Saw trait card for full effects.`
+  },
+  // ── NEGATIVE TRAITS ──
+  'Laden': {
+    type: 'negative', label: 'Negative Trait',
+    desc: `Until this aircraft drops its payload it suffers: -1 Pilot Skill, -1 Speed (-50mph), and may not Climb for Advantage if an enemy is within 18". Once the payload is dropped (per scenario rules) this trait ceases to apply.`
+  },
+  'Poor Quality': {
+    type: 'negative', label: 'Negative Trait',
+    desc: `Rushed development and poor manufacturing practices. In scenarios where a die roll is made for starting Advantage, deduct -1 from the roll for planes with this trait.`
+  },
+  'Rough Ride': {
+    type: 'negative', label: 'Negative Trait',
+    desc: `Compression issues could make this aircraft uncontrollable in high-G manoeuvres. A Rough Ride aircraft that burns Advantage can only Shoot this turn if it first passes a Manoeuvre test.`
+  },
+  'Sluggish': {
+    type: 'negative', label: 'Negative Trait',
+    desc: `Poor acceleration, high weight, or stiff controls make this plane unwieldy. A Sluggish plane choosing a Pilot Action may not use the Outmanoeuvre action.`
+  },
+  'Vulnerable': {
+    type: 'negative', label: 'Negative Trait',
+    desc: `Design flaws or lack of armour make this aircraft a death trap when hit. When shooting at a Vulnerable aircraft, increase the Firepower of the attack by one before rolling dice.`
+  },
+  'Underpowered': {
+    type: 'negative', label: 'Negative Trait',
+    desc: `This aircraft suffers from an underpowered engine, limiting its performance at altitude and in sustained manoeuvres.`
+  },
+  // ── AIRCRAFT TYPE RULES ──
+  'Multi Engine': {
+    type: 'neutral', label: 'Aircraft Rule — Multi-Engine',
+    desc: `Multi-engine planes (without the Agile trait) cannot Outmanoeuvre or be Outmanoeuvred. When dodging, they only roll base Agility (not Agility + Pilot Skill). Hits reduce their Advantage level by one instead of generating Boom Chits. Each engine damaged costs -1" Speed and -1 Turret FP in every arc. When Boom Chits equal the number of engines, the plane is shot down.`
+  },
+  'Turret': {
+    type: 'neutral', label: 'Aircraft Rule — Defensive Turret',
+    desc: `This aircraft has defensive turret armament. The FP bonus listed applies when the aircraft is being shot at from the relevant arc (360°, Rear, Front, Left, Right). Turret FP is reduced by one for each Boom Chit on a damaged multi-engine plane.`
+  },
+  'Dive Bomber': {
+    type: 'neutral', label: 'Aircraft Rule — Dive Bomber',
+    desc: `This aircraft is equipped for precision dive bombing of ground targets. It follows the Dive Bomber rules when attacking ground targets and may not use normal strafing attacks.`
+  },
+  'Torpedo Bomber': {
+    type: 'neutral', label: 'Aircraft Rule — Torpedo Bomber',
+    desc: `This aircraft carries torpedoes for attacking naval targets. It follows the Torpedo Bomber rules for attacking ship targets and requires a low, straight attack run.`
+  },
+  'Bomber': {
+    type: 'neutral', label: 'Aircraft Rule — Bomber',
+    desc: `This aircraft is a strategic or tactical bomber. It follows the Bomber rules for attacking ground targets and typically operates as a target in escort/intercept scenarios.`
+  },
+};
+
+// Map trait text as it appears in aircraft data -> RULES keys
+const TRAIT_MAP = [
+  ['+Agile+',         'Agile'],
+  ['+Armoured+',      'Armoured'],
+  ['+Biplane+',       'Biplane'],
+  ['Biplane',         'Biplane'],
+  ['+Jet 1+',         'Jet 1'],
+  ['+Jet 2+',         'Jet 2'],
+  ['+Rocket+',        'Rocket'],
+  ['Robust',          'Robust'],
+  ['+Robust+',        'Robust'],
+  ['Tight Turn',      'Tight Turn'],
+  ['Great Dive',      'Great Dive'],
+  ['Great Climb',     'Great Climb'],
+  ['Rapid Roll',      'Rapid Roll'],
+  ['Heavy Hitter',    'Heavy Hitter'],
+  ['Deep Pockets',    'Deep Pockets'],
+  ['No Stalling',     'No Stalling'],
+  ['Can Opener',      'Can Opener'],
+  ['Buzz Saw',        'Buzz Saw'],
+  ['-Laden-',         'Laden'],
+  ['-Poor Quality-',  'Poor Quality'],
+  ['-Rough Ride-',    'Rough Ride'],
+  ['-Sluggish-',      'Sluggish'],
+  ['-Vulnerable-',    'Vulnerable'],
+  ['-Underpowered-',  'Underpowered'],
+  ['Multi Engine',    'Multi Engine'],
+  ['Turret',          'Turret'],
+  ['Dive Bomber',     'Dive Bomber'],
+  ['Torpedo Bomber',  'Torpedo Bomber'],
+  ['Bomber',          'Bomber'],
+];
+
+// ════════════════════════════════════════════
+//  PRINT / PDF
+// ════════════════════════════════════════════
+function openPrint() {
+  if (!roster.length) {
+    alert('Add some aircraft to your roster before printing.');
+    return;
+  }
+  document.getElementById('printPage').innerHTML = buildPrintHTML();
+  document.getElementById('printOverlay').classList.add('open');
+  window.scrollTo(0, 0);
+}
+
+function closePrint() {
+  document.getElementById('printOverlay').classList.remove('open');
+}
+
+function buildPrintHTML() {
+  const squadName = document.getElementById('rosterName').value || 'Squadron';
+  const limit = parseInt(document.getElementById('ptLimit').value) || 0;
+  const total = roster.reduce((s, e) => s + entryPts(e), 0);
+  const date  = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+
+  // ── ROSTER TABLE ──
+  const skillLabel = { 2:'Rookie', 3:'Regular', 4:'Veteran', 5:'Ace' };
+  const rows = roster.map(e => {
+    const pts  = entryPts(e);
+    const skill = skillLabel[e.skill] || '';
+    const traitsRaw = e.ac.traits.split(',').map(t => t.trim());
+    const traitsFormatted = traitsRaw.map(t => {
+      if (t.startsWith('+') && t.endsWith('+')) return `<span style="color:#27500a">${t.replace(/\+/g,'')}</span>`;
+      if (t.startsWith('-') && t.endsWith('-')) return `<span style="color:#8b1a1a">${t.replace(/-/g,'')}</span>`;
+      return t;
+    }).join(', ');
+    return `<tr>
+      <td>
+        <div class="ac-name">${e.ac.name}</div>
+        <div class="ac-traits">${traitsFormatted}</div>
+      </td>
+      <td>${e.ac.date}</td>
+      <td class="num">SP ${e.ac.sp}</td>
+      <td class="num">AG ${e.ac.ag}</td>
+      <td class="num">FP ${e.ac.fp === null ? '–' : e.ac.fp}</td>
+      <td>${skill} (${e.skill})</td>
+      <td class="num">${e.ac.pts === null ? '–' : pts}</td>
+    </tr>`;
+  }).join('');
+
+  const overLimit = limit > 0 && total > limit;
+  const totalColor = overLimit ? '#8b1a1a' : '#2e3328';
+
+  const rosterTable = `
+    <table class="pp-table">
+      <thead>
+        <tr>
+          <th>Aircraft</th>
+          <th>Year</th>
+          <th class="num">SP</th>
+          <th class="num">AG</th>
+          <th class="num">FP</th>
+          <th>Pilot</th>
+          <th class="num">Pts</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr class="pp-total-row">
+          <td colspan="5">Total — ${roster.length} aircraft${limit > 0 ? ' / Limit: ' + limit + ' pts' : ''}</td>
+          <td></td>
+          <td class="num" style="color:${totalColor}">${total}</td>
+        </tr>
+      </tfoot>
+    </table>`;
+
+  // ── COLLECT RELEVANT RULES ──
+  // Gather all trait strings from roster aircraft
+  const allTraitStrings = roster.flatMap(e =>
+    e.ac.traits.split(',').map(t => t.trim())
+  );
+
+  // Map to RULES keys
+  const usedRuleKeys = new Set();
+  allTraitStrings.forEach(t => {
+    TRAIT_MAP.forEach(([pattern, key]) => {
+      if (t.includes(pattern.replace(/[+\-]/g, '')) || t === pattern) {
+        usedRuleKeys.add(key);
+      }
+    });
+  });
+
+  // Always include Multi Engine if any aircraft has "Multi Engine" in traits
+  // and Pilot Skill table always shows
+  const orderedRules = [
+    // positives first
+    ...['Agile','Armoured','Biplane','Jet 1','Jet 2','Rocket','Robust','Tight Turn',
+        'Great Dive','Great Climb','Rapid Roll','Heavy Hitter','Deep Pockets',
+        'No Stalling','Can Opener','Buzz Saw'].filter(k => usedRuleKeys.has(k)),
+    // negatives
+    ...['Laden','Poor Quality','Rough Ride','Sluggish','Vulnerable','Underpowered']
+        .filter(k => usedRuleKeys.has(k)),
+    // aircraft type rules
+    ...['Multi Engine','Turret','Dive Bomber','Torpedo Bomber','Bomber']
+        .filter(k => usedRuleKeys.has(k)),
+  ];
+
+  const ruleCards = orderedRules.map(key => {
+    const r = RULES[key];
+    const cls = r.type === 'positive' ? 'positive' : r.type === 'negative' ? 'negative' : 'neutral';
+    return `<div class="rule-card">
+      <div class="rule-card-name ${cls}">${key}</div>
+      <div class="rule-card-type">${r.label}</div>
+      <div class="rule-card-desc">${r.desc}</div>
+    </div>`;
+  }).join('');
+
+  const rulesSection = orderedRules.length ? `
+    <div class="pp-section-title">Rules Reference — Traits &amp; Special Rules</div>
+    <div class="rules-grid">${ruleCards}</div>` : '';
+
+  // ── PILOT SKILL TABLE ──
+  return `
+    <div class="pp-title">${squadName}</div>
+    <div class="pp-meta">Blood Red Skies — Squadron Roster &nbsp;·&nbsp; ${date}${limit > 0 ? ' &nbsp;·&nbsp; Points limit: ' + limit : ''}</div>
+    <div class="pp-section-title">Aircraft Roster</div>
+    ${rosterTable}
+    ${rulesSection}`;
+}
+
+</script>
+</body>
+</html>
